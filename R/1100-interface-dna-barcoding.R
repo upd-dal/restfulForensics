@@ -271,6 +271,7 @@ barcoding_tab <- function() {
             box(
               title = "Results",
               width = 12,
+              verbatimTextOutput("identificationResult"),
               p("Species inferred and corresponding confidence levels:"),
               DT::DTOutput("identified_samples")
             )

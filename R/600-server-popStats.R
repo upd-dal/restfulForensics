@@ -547,7 +547,7 @@ pop_stats_server <- function(input, output, session, rv) {
       names_to = "Population",
       values_to = "Heterozygosity"
     )
-    colors_palette <- grDevices::colorRampPalette(RColorBrewer)
+    #colors_palette <- grDevices::colorRampPalette(RColorBrewer)
     fig <- plotly::plot_ly(
       data = data_long,
       x = ~Locus,

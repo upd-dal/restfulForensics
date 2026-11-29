@@ -89,9 +89,23 @@ barcoding_server <- function(input, output, session, rv) {
         print("Species identification success rate unavailable when using 'Bayesian' method.")
       }
       rate <- resultIdentity()[[1]]
+      rate_res <- rate * 100
+      if (rate_res < 100) {
+        print(paste0("Warning: Model's accuracy in classifying reference samples is only", 
+                     rate_res,
+                     "Check reference ID/labels and verify power of the genetic marker/s (using the barcoding gap tab)."
+                     ))
+      }
       #print(rate * 100)
     } else {
       rate <- resultIdentity()[[1]]
+      rate_res <- rate * 100
+      if (rate_res < 100) {
+        print(paste0("Warning: Model's accuracy in classifying reference samples is only", 
+                     rate_res,
+                     "Check reference ID/labels and verify power of the genetic marker/s (using the barcoding gap tab)."
+        ))
+      }
       #print(rate * 100)
     }
   })
