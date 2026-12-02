@@ -82,7 +82,7 @@ file_conversion_server <- function(input, output, session, rv) {
       }
 
       csv_to_gen_obj <- csv_to_gentibble(csv_file, loci.meta = input$lociMetaFile$datapath)
-      vcf_file <- file.path(tempdir(), paste0("csv_to_vcf_", timestamp, ".vcf"))
+      vcf_file <- file.path(tempdir(), paste0("to_vcf", timestamp, ".vcf"))
       converted_file <- tidypopgen::gt_as_vcf(csv_to_gen_obj, file = vcf_file, overwrite = TRUE)
       convertedVCF(converted_file)
     } else {
@@ -132,7 +132,7 @@ file_conversion_server <- function(input, output, session, rv) {
 
   output$downloadConvertedVCF <- downloadHandler(
     filename = function() {
-      paste0("csv_to_vcf_", timestamp, ".vcf")
+      paste0("to_vcf", timestamp, ".vcf")
     },
     content = function(file) {
       req(convertedVCF())
