@@ -86,7 +86,7 @@
                   <li><a href="#" onclick="showPage('forensicinference'); return false;">8 Forensic DNA Inference</a>
                         <ul>
                            <li><a href="#" onclick="showSection('forensicinference', 'looclassification'); return false;">8.1 Leave-one-out</a></li>
-                           <li><a href="#" onclick="showSection('forensicinference', 'cvclassification'); return false;">8.2 Cross-validation</a></li>
+                           <li><a href="#" onclick="showSection('forensicinference', 'cvclassification'); return false;">8.2 Standard K-fold</a></li>
                         </ul>
                   </li>
                   <!-- DNA Barcoding module -->
@@ -505,15 +505,15 @@
                   <tbody>
                   <tr>
                      <td>Leave-one-out</td>
-                     <td>Perform leave-one-out using Naïve Bayes method to evaluate classification performance of markers</td>
+                     <td>Perform leave-one-out cross-validation using Naïve Bayes method to evaluate classification performance of markers</td>
                      <td>CSV/Excel file</td>
                      <td>Excel (.xlsx) file</td>
                      <td>caret v7.0.1 and e1071 v1.7.17</td>
                   </tr>
                   
                   <tr>
-                     <td>Cross-validation</td>
-                     <td>Perform k-fold classification using Naïve Bayes method to evaluate classification performance of markers</td>
+                     <td>Standard K-fold</td>
+                     <td>Perform standard k-fold cross-validation using Naïve Bayes method to evaluate classification performance of markers</td>
                      <td>CSV/Excel file</td>
                      <td>Excel (.xlsx) file</td>
                      <td>caret v7.0.1 and e1071 v1.7.17</td>
@@ -1149,10 +1149,16 @@
                <section id="looclassification" class="section">
                   <h4 class="section-title">8.1 Leave-one-out</h4>
                      <p>
-                        This submodule performs classification using leave-one-out NaÏve Bayes method of individuals
+                        This submodule performs classification using leave-one-out cross-validation using the NaÏve Bayes method of individuals
                         with SNP data (ancestry or phenotype-informative) using the 
                         <a href="https://CRAN.R-project.org/package=e1071">e1071</a> and 
-                        <a href="https://CRAN.R-project.org/package=caret">caret</a> R packages. It can be used for rapid
+                        <a href="https://CRAN.R-project.org/package=caret">caret</a> R packages. 
+                        Leave-one-out trains a model using all data points except for one repeatedly across
+                        all observations in the dataset. The data is split such that 1 observation is used for testing and n - 1
+                        is used for training.
+                      </p>
+                      <p>
+                        It can be used for rapid
                         assessment of marker sets and training datasets. However, for a more comprehensive forensic DNA 
                         inference of an individual, it is recommended to use this submodule in conjunction with 
                         <a href="#exploratory">PCA</a>, <a href="#runstructure">STRUCTURE</a>, and 
@@ -1166,11 +1172,13 @@
                </section>
                
                <section id="cvclassification" class="section">
-                  <h4 class="section-title">8.2 Cross-validation</h4>
-                  <p>This submodule performs classification using k-fold cross validation NaÏve Bayes method of individuals
+                  <h4 class="section-title">8.2 Standard K-fold</h4>
+                  <p>This submodule performs classification using the standard k-fold cross validation using the NaÏve Bayes method of individuals
                    with SNP data (ancestry or phenotype-informative) using the 
                         <a href="https://CRAN.R-project.org/package=e1071">e1071</a> and 
                         <a href="https://CRAN.R-project.org/package=caret">caret</a> R packages.
+                        This method splits the data into k groups and trains k models, averaging the k evaluation
+                scores to generate an estimate of the model's performance.
                   </p>
                   <p><strong>Input file</strong>: CSV/Excel file containing training data or merged training and test data.</p>
                <p><strong>Parameters</strong>:
@@ -1459,7 +1467,7 @@
          
          <section id="citation" class="page">
             <h1 class="section-title">VI Citation</h1>
-            <p>To cite the application: Samin LC [aut], Soliven NFJ [aut], Matias MA [ctb], & Salvador J [ctb]. (2025). restfulForensics (Version 1.0) [Computer software]. GitHub. https://github.com/upd-dal/restfulForensics</p>
+            <p>To cite the application: Samin LC [aut], Soliven NFJ [aut], Matias AM [ctb], & Salvador J [ctb]. (2025). restfulForensics (Version 1.0) [Computer software]. GitHub. https://github.com/upd-dal/restfulForensics</p>
             <p>Manuscript in preparation.</p>
             
             <div class="page-navigation">

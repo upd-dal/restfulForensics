@@ -11,7 +11,7 @@ about_tab <- function() {
         p(strong("Primary Developer:"), "Leda Celeste Samin (DAL-NSRI-UPD)"),
         p(strong("Project Leader:"), "Nelvie Fatima Jane Soliven (DAL-NSRI-UPD)"),
         p(strong("Contributors and Collaborators:")),
-        p("Melvin Ambrocio Matias (Institute of Biology - UPD)"),
+        p("Ambrocio Melvin Matias (Institute of Biology - UPD)"),
         p("Jazelyn Salvador (DAL-NSRI-UPD)"),
         p("Maria Corazon De Ungria (DAL-NSRI-UPD)")
       )

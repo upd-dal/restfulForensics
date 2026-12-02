@@ -283,8 +283,8 @@ classification_server <- function(input, output, session, rv) {
 
           model_info <- data.frame(
             Setting = c("Validation method", "Number of folds", "Repeats", "Optimization", "Best tuning parameters"),
-            Value = c(
-              "Repeated K-fold cross-validation", input$kValue, 3, if (isTRUE(input$optimizeVals)) "Yes" else "No",
+            Value = c("Repeated K-fold cross-validation", input$kValue, input$repsValue,
+              if (isTRUE(input$optimizeVals)) "Yes" else "No",
               paste(names(result$bestTune), result$bestTune[1, ], sep = " = ", collapse = "; ")
             )
           )
@@ -396,7 +396,7 @@ classification_server <- function(input, output, session, rv) {
     }
   )
 
-  output$downloadstatbyClassResultCV_UI <- renderUI({
+  output$downloadoverallStatResultCV_UI <- renderUI({
     req(predStatCV())
 
     downloadButton("downloadoverallStatResultCV", "Download Overall Statistics")
@@ -433,7 +433,7 @@ classification_server <- function(input, output, session, rv) {
       openxlsx::writeData(wb, "Confusion Matrix", predTableCV())
       openxlsx::writeData(wb, "Population Statistics", predModelCV())
       openxlsx::writeData(wb, "Overall Statistics", predStatCV())
-      openxlsx::writeData(wb, "Individual Predictions", predictionListCV())
+      openxlsx::writeData(wb, "Individual Predictions", PredictionListCV())
 
       openxlsx::saveWorkbook(wb, file = file, overwrite = TRUE)
     }

@@ -14,6 +14,11 @@ calculate_loo <- function(file) {
   if (any(is.na(data_fsnps$Pop))) {
     stop("Missing population labels detected.")
   }
+  
+  data_fsnps <- data_fsnps %>% dplyr::mutate(dplyr::across(
+    tidyselect::where(is.character),
+    ~ na_if(.x, "N")))
+  data_fsnps <- as.data.frame(data_fsnps)
 
   samples <- data_fsnps$Sample
   populations <- data_fsnps$Pop
@@ -122,12 +127,23 @@ calculate_loo <- function(file) {
   ))
 }
 
-calculate_crossval <- function(file, optimize = FALSE, k = 5, reps = 3) {
+calculate_crossval <- function(file, 
+                               optimize = FALSE, 
+                               k = 5, 
+                               reps = 3,
+                               missing = TRUE) {
+
   data_fsnps <- dplyr::rename(file, Sample = 1, Pop = 2)
+  
+  data_fsnps <- data_fsnps %>% dplyr::mutate(dplyr::across(
+    tidyselect::where(is.character),
+    ~ na_if(.x, "N")))
+  data_fsnps <- as.data.frame(data_fsnps)
+
   data_fsnps$Pop <- factor(data_fsnps$Pop)
   predictor_cols <- setdiff(colnames(data_fsnps), c("Sample", "Pop"))
   data_fsnps[predictor_cols] <- lapply(data_fsnps[predictor_cols], factor)
-
+  
   pop_counts <- table(data_fsnps$Pop)
   lowest_pop <- names(pop_counts)[which.min(pop_counts)]
   lowest_count <- min(pop_counts)
@@ -161,15 +177,18 @@ calculate_crossval <- function(file, optimize = FALSE, k = 5, reps = 3) {
       adjust = 1
     )
   }
-
+  
+  x_data <- data_fsnps[, predictor_cols, drop = FALSE]
+  y_data <- data_fsnps$Pop
+  
   tune_data <- caret::train(
-    Pop ~ . - Sample,
-    data = data_fsnps,
+    x = x_data,
+    y = y_data,
     method = "naive_bayes",
     trControl = tr_control,
     tuneGrid = tune_grid
   )
-
+  
   cv_preds <- tune_data$pred
 
   pred_class <- factor(as.character(cv_preds$pred), levels = levels(data_fsnps$Pop))

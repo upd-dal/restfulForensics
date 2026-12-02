@@ -54,7 +54,7 @@ exploratory_tab <- function() {
           title = "Download sample files",
           tags$ul(
             tags$a("Sample file", href = "sample.csv", download = "sample.csv"),
-            helpText("File consists of merged 1KGP and HGDP 56 aiSNP data based on the Kidd (2018) panel with population labels.")
+            helpText("File consists of 56 ForenSeq aiSNP data from merged 1KGP and HGDP samples with population labels.")
           )
         )
       )

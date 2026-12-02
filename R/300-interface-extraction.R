@@ -56,8 +56,7 @@ snp_extraction_tab <- function() {
               title = "Download Sample Files",
               tags$ul(
                 tags$a("A. Sample VCF file", href = "sample.vcf", download = "sample.vcf"),
-                helpText("File consists of merged 1KGP and HGDP 56 aiSNP data based on the Kidd (2018) panel."),
-                br(),
+                helpText("File consists of 56 ForenSeq aiSNP data from merged 1KGP and HGDP samples."),
                 tags$a("B. Sample marker metadata file (with rsID)", href = "marker_info2.csv", download = "marker_info2.csv"),
                 br(),
                 tags$a("C. Sample marker metadata file (wihout rsID)", href = "marker_noid.csv", download = "marker_noid.csv")
@@ -117,10 +116,10 @@ snp_extraction_tab <- function() {
               title = "Download Sample Files",
               tags$ul(
                 tags$a("Sample CSV file (1)", href = "sample1_for_concordance.csv", download = "sample1_for_concordance.csv"),
-                helpText("File consists of merged 1KGP and HGDP 56 aiSNP data based on the Kidd (2018) panel with population labels."),
+                helpText("File consists of 56 ForenSeq aiSNP data from merged 1KGP and HGDP samples with population labels."),
                 br(),
                 tags$a("Sample CSV file (2)", href = "sample2_for_concordance.csv", download = "sample2_for_concordance.csv"),
-                helpText("File consists of merged 1KGP and HGDP 56 aiSNP data based on the Kidd (2018) panel with population labels. 
+                helpText("File consists of 56 ForenSeq aiSNP data from merged 1KGP and HGDP samples with population labels.. 
                          Some genotypes are removed for demonstration purposes."),
               )
             )

@@ -14,12 +14,12 @@ classification_tab <- function() {
           tabBox(
             tabPanel(
               title = "Instructions",
-              h4("Perform NaÏve Bayes classification using the leave-one-out method"),
+              h4("Performs leave-one-out classification using a NaÏve Bayes classifier"),
               p(strong("Input file/s:"), "CSV/Excel file containing training data or merged training and test data."),
               p(strong("Expected output file:"), "Excel (.xlsx) file"),
               hr(),
               p(
-                "This performs a NaÏve Bayes classification and leave-one-out cross-validation
+                "This performs leave-one-out cross-validation
                                   of individuals with SNP data (ancestry- or phenotype- informative) using the ",
                 tags$a("e1071",
                   href = "https://cran.r-project.org/web/packages/e1071/index.html",
@@ -30,7 +30,9 @@ classification_tab <- function() {
                   href = "https://cran.r-project.org/web/packages/caret/index.html",
                   target = "_blank"
                 ),
-                " R packages."
+                " R packages. Leave-one-out trains a model using all data points except for one repeatedly across
+                all observations in the dataset. The data is split such that 1 observation is used for testing and n - 1
+                is used for training."
               ),
               p(
                 "This tool may be used for rapid assessment of marker sets and training datasets. For
@@ -57,7 +59,7 @@ classification_tab <- function() {
               title = "Download Sample File",
               tags$ul(
                 tags$a("Sample CSV file", href = "sample.csv", download = "sample.csv"),
-                helpText("File consists of merged 1KGP and HGDP 56 aiSNP data based on the Kidd (2018) panel with population labels.")
+                helpText("File consists of 56 ForenSeq aiSNP data from merged 1KGP and HGDP samples with population labels.")
               )
             )
           )
@@ -90,7 +92,7 @@ classification_tab <- function() {
         )
       ),
       tabPanel(
-        title = "Cross-validation",
+        title = "Standard K-fold",
         fluidRow(
           box(
             fileInput("crossValFile", "Upload File", accept = c("xlsx", "xlsm", "xlsb", "xls", ".csv")),
@@ -103,7 +105,7 @@ classification_tab <- function() {
           tabBox(
             tabPanel(
               title = "Instructions",
-              h4("Performs k-fold cross validation using NaÏve Bayes method."),
+              h4("Performs k-fold cross validation using a NaÏve Bayes classifier"),
               p(strong("Input file/s:"), "CSV/Excel file containing training data or merged training and test data."),
               p(
                 strong("Parameters:"),
@@ -118,8 +120,8 @@ classification_tab <- function() {
               p(strong("Expected output file:"), "Excel (.xlsx) file"),
               hr(),
               p(
-                "This performs K-fold cross-validation using NaÏve Bayes method
-                                  of individuals with SNP data (ancestry- or phenotype- informative) using the ",
+                "This performs K-fold cross-validation of individuals with SNP data 
+                (ancestry- or phenotype- informative) using the ",
                 tags$a("e1071",
                   href = "https://cran.r-project.org/web/packages/e1071/index.html",
                   target = "_blank"
@@ -129,7 +131,8 @@ classification_tab <- function() {
                   href = "https://cran.r-project.org/web/packages/caret/index.html",
                   target = "_blank"
                 ),
-                " R packages."
+                " R packages. This method splits the data into k groups and trains k models, averaging the k evaluation
+                scores to generate an estimate of the model's performance."
               ),
               p(
                 "This tool may be used for rapid assessment of marker sets and training datasets. For
@@ -150,13 +153,13 @@ classification_tab <- function() {
               DT::dataTableOutput("classificationRefCV_UI"),
               hr(),
               p(strong("Notes:"), "Types of representations recognized as 'missing data' are 'N/A', 'NA', 'N/N', 'NN', './.', '.', and empty cells.
-              Missing data are standardized to 'N' and excluded from probability calculations as based on the naiveBayes() from the e1071 package.")
+              Missing data are standardized to 'N'. Missing data can be imputed or ignored when ")
             ),
             tabPanel(
               title = "Download Sample File",
               tags$ul(
                 tags$a("Sample CSV file", href = "sample.csv", download = "sample.csv"),
-                helpText("File consists of merged 1KGP and HGDP 56 aiSNP data based on the Kidd (2018) panel with population labels.")
+                helpText("File consists of 56 ForenSeq aiSNP data from merged 1KGP and HGDP samples with population labels.")
               )
             )
           )

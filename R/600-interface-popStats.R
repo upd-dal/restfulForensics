@@ -48,7 +48,7 @@ popstats_tab <- function() {
                 title = "Download Sample Files",
                 tags$ul(
                   tags$a("Sample CSV file", href = "sample.csv", download = "sample.csv"),
-                  helpText("File consists of merged 1KGP and HGDP 56 aiSNP data based on the Kidd (2018) panel with population labels.")
+                  helpText("File consists of 56 ForenSeq aiSNP data from merged 1KGP and HGDP samples with population labels.")
                 )
               )
             )
@@ -196,7 +196,7 @@ popstats_tab <- function() {
                 h4("Sample File"),
                 tags$ul(
                   tags$a("Sample CSV file", href = "sample.csv", download = "sample.csv"),
-                  helpText("File consists of merged 1KGP and HGDP 56 aiSNP data based on the Kidd (2018) panel with population labels."),
+                  helpText("File consists of 56 ForenSeq aiSNP data from merged 1KGP and HGDP samples with population labels."),
                   br(),
                   tags$a("Sample ARP file", href = "sample_arp.arp", download = "sample_arp.arp"),
                   helpText("ARP file generated using the 'To Arlequin file' submodule with 'Sample CSV file' as input.")

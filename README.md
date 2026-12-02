@@ -87,8 +87,8 @@ for sub/modules:
 *Module 8: Forensic DNA Inference*
 | # | Feature | Description | Input file/s | Output | Related Tools |
 | :---: | :--- | :--- | :---: | :---: | :---: |
-| 1 | Leave-one-out | Perform leave-one-out using Naïve Bayes method to evaluate classification performance of markers | CSV/Excel file | Excel (.xlsx) file | [_caret_ v7.0.1](https://cran.r-project.org/web/packages/caret/index.html) and [_e1071 v1.7.17_](https://cran.r-project.org/web/packages/e1071/index.html)|
-| 2 | Cross-validation | Perform k-fold classification using Naïve Bayes method to evaluate classification performance of markers | CSV/Excel file | Excel (.xlsx) file | [_caret_ v7.0.1](https://cran.r-project.org/web/packages/caret/index.html) and [_e1071 v1.7.17_](https://cran.r-project.org/web/packages/e1071/index.html)|
+| 1 | Leave-one-out | Perform leave-one-out cross-validation using Naïve Bayes method to evaluate classification performance of markers | CSV/Excel file | Excel (.xlsx) file | [_caret_ v7.0.1](https://cran.r-project.org/web/packages/caret/index.html) and [_e1071 v1.7.17_](https://cran.r-project.org/web/packages/e1071/index.html)|
+| 2 | Standard K-fold | Perform the standard k-fold cross-validation using Naïve Bayes method to evaluate classification performance of markers | CSV/Excel file | Excel (.xlsx) file | [_caret_ v7.0.1](https://cran.r-project.org/web/packages/caret/index.html) and [_e1071 v1.7.17_](https://cran.r-project.org/web/packages/e1071/index.html)|
 
 *Module 9: DNA Barcoding*
 | # | Feature | Description | Input file/s | Output | Related Tools |
@@ -213,7 +213,7 @@ Add option to perform pairwise alignments and export alignment as BAM/SAM.
 6. _*Additional Feature*_: Validation checks for total samples and populations before analysis.
 
 ## Citation Guide  
-To cite the application: Samin LC [aut], Soliven NFJ [aut], Salvador J [ctb], &  Matias MA [ctb]. (2025). restfulForensics (Version 1.0) [Computer software]. GitHub. https://github.com/upd-dal/restfulForensics
+To cite the application: Samin LC [aut], Soliven NFJ [aut], Salvador J [ctb], &  Matias AM [ctb]. (2025). restfulForensics (Version 1.0) [Computer software]. GitHub. https://github.com/upd-dal/restfulForensics
 
 Manuscript in preparation.  
 
