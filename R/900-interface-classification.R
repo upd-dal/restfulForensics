@@ -53,7 +53,7 @@ classification_tab <- function() {
               DT::dataTableOutput("classificationRef_UI"),
               hr(),
               p(strong("Notes:"), "Types of representations recognized as 'missing data' are 'N/A', 'NA', 'N/N', 'NN', './.', '.', and empty cells.
-              Missing data are standardized to 'N' and excluded from probability calculations as based on the naiveBayes() from the e1071 package.")
+              Missing data are standardized to 'NA' and excluded from probability calculations as based on the naiveBayes() from the e1071 package.")
             ),
             tabPanel(
               title = "Download Sample File",
@@ -153,7 +153,7 @@ classification_tab <- function() {
               DT::dataTableOutput("classificationRefCV_UI"),
               hr(),
               p(strong("Notes:"), "Types of representations recognized as 'missing data' are 'N/A', 'NA', 'N/N', 'NN', './.', '.', and empty cells.
-              Missing data are standardized to 'N'. Missing data can be imputed or ignored when ")
+              Missing data are standardized to 'NA' and excluded from probability calculations as based on the naiveBayes() from the e1071 package.")
             ),
             tabPanel(
               title = "Download Sample File",
