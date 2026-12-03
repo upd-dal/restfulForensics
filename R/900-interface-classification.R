@@ -111,7 +111,9 @@ classification_tab <- function() {
                 strong("Parameters:"),
                 tags$ul(
                   tags$li("Set 'optimize' to TRUE to perform grid search. Laplace values are automatically
-                          set to range (0, 0.5, 1, 2) and adjust to (0.5, 1.0, 1.5)"),
+                          set to range (0, 0.5, 1, 2) and adjust to (0.5, 1.0, 1.5). The 'usekernel' parameter used to
+                          estimate the probability distribution of the predictor variables is also
+                          set to (TRUE, FALSE)."),
                   tags$li("K (integer) to indicate the samples per subset. Each population should have at least
                           k number of samples."),
                   tags$li("Repeats (integer) specifies how many complete sets of folds will be ran.")

@@ -548,13 +548,16 @@ pop_stats_server <- function(input, output, session, rv) {
       values_to = "Heterozygosity"
     )
     #colors_palette <- grDevices::colorRampPalette(RColorBrewer)
+    n_pop <- length(unique(data_long$Population))
+    colors_palette <- viridisLite::viridis(n_pop)
+    
     fig <- plotly::plot_ly(
       data = data_long,
       x = ~Locus,
       y = ~Heterozygosity,
       type = "bar",
       color = ~Population,
-      colors = "Viridis",
+      colors = colors_palette,
       text = ~Population
     ) %>%
       plotly::layout(
@@ -562,6 +565,8 @@ pop_stats_server <- function(input, output, session, rv) {
         xaxis = list(title = "Locus"),
         barmode = "group"
       )
+    
+    return(fig)
   })
 
   output$fst_arlecore <- DT::renderDataTable(

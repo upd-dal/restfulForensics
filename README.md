@@ -192,7 +192,7 @@ by the ui. The pipeline is presented in Figures 1 and 2.
 | 3 | Population Summary Statistics | Arlecore | <ul><li>Statistics calculated: Expected Heterozygosities, FST, and Coancestry Coefficient. There is also an option to calculate loci in LD and the Diversity and HWE metrics</li><li>Crowded labels on plots with >10 populations</li></ul> |
 | 4 | Population Structure Analysis | Run STRUCTURE v2.3.4 | Same limited parameters as set in the strataG R package |
 | 5 | Population Structure Analysis | Plot Structure results: Run CLUMPP | Visualization of CLUMPP results are different from the standard with the populations separated. |
-| 6 | Forensic DNA Inference | Cross-validation | Fixed set of laplace values |
+| 6 | Forensic DNA Inference | Standard K-fold | Fixed range of values for tuning |
 | 7 | DNA Barcoding | Multiple Sequence Alignment | Only multiple sequence alignments can be performed |
 
 ### Planned Enhancements
@@ -213,7 +213,7 @@ Add option to perform pairwise alignments and export alignment as BAM/SAM.
 6. _*Additional Feature*_: Validation checks for total samples and populations before analysis.
 
 ## Citation Guide  
-To cite the application: Samin LC [aut], Soliven NFJ [aut], Salvador J [ctb], &  Matias AM [ctb]. (2025). restfulForensics (Version 1.0) [Computer software]. GitHub. https://github.com/upd-dal/restfulForensics
+To cite the application: Samin LC [aut], Soliven NFJ [aut], Salvador J [ctb], &  Matias AM [ctb]. (2025). restfulForensics (Version 1.1.0) [Computer software]. GitHub. https://github.com/upd-dal/restfulForensics
 
 Manuscript in preparation.  
 
