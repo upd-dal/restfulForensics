@@ -9,7 +9,7 @@ popstats_tab <- function() {
           title = "R-based Calculations",
           fluidRow(
             box(
-              fileInput("popStatsFile", "Upload File", accept = c("xlsx", "xlsm", "xlsb", "xls", ".csv")),
+              fileInput("popStatsFile", "Upload File", accept = c(".csv", ".xlsx", ".xlsm", ".xlsb", ".xls")),
               numericInput("markovHWE", "Set Markov Chains for HWE calculations", value = 1000, min = 1000),
               selectInput("correctionModel", "Select Correction Model",
                 choices = c(
@@ -119,7 +119,7 @@ popstats_tab <- function() {
               )),
               conditionalPanel(
                 condition = "input.inputArlecore == 'gtFile'",
-                fileInput("fileForArlecoreGT", "Upload Genotype File", accept = c("xlsx", "xlsm", "xlsb", "xls", "csv")),
+                fileInput("fileForArlecoreGT", "Upload Genotype File", accept = c(".csv", ".xlsx", ".xlsm", ".xlsb", ".xls")),
                 checkboxInput("genotypicData", "Using Genotypic Data? (Untick if haplotypic data)", value = TRUE),
                 checkboxInput("gameticPhase", "Gametic Phase known?", value = FALSE),
                 checkboxInput("recessiveData", "Using co-dominant data?", value = FALSE),
@@ -127,7 +127,7 @@ popstats_tab <- function() {
               ),
               conditionalPanel(
                 condition = "input.inputArlecore == 'arpFile'",
-                fileInput("fileForArlecoreARP", "Upload .arp File", accept = "arp")
+                fileInput("fileForArlecoreARP", "Upload .arp File", accept = ".arp")
               ),
               hr(),
               checkboxInput("calcLD", "Perform linkage disequilibrium test?", value = FALSE),

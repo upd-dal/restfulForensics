@@ -57,9 +57,9 @@ snp_extraction_tab <- function() {
               tags$ul(
                 tags$a("A. Sample VCF file", href = "sample.vcf", download = "sample.vcf"),
                 helpText("File consists of 56 ForenSeq aiSNP data from merged 1KGP and HGDP samples."),
-                tags$a("B. Sample marker metadata file (with rsID)", href = "marker_info2.csv", download = "marker_info2.csv"),
+                tags$a("B. Sample marker metadata file (with rsID)", href = "marker_info2.xlsx", download = "marker_info2.xlsx"),
                 br(),
-                tags$a("C. Sample marker metadata file (wihout rsID)", href = "marker_noid.csv", download = "marker_noid.csv")
+                tags$a("C. Sample marker metadata file (wihout rsID)", href = "marker_noid.xlsx", download = "marker_noid.xlsx")
               )
             )
           )
@@ -86,8 +86,8 @@ snp_extraction_tab <- function() {
         title = "Concordance Analysis",
         fluidRow(
           box(
-            fileInput("concordanceFile1", "Upload File A", accept = c("xlsx", "xlsm", "xlsb", "xls", ".csv", ".vcf")),
-            fileInput("concordanceFile2", "Upload File B", accept = c("xlsx", "xlsm", "xlsb", "xls", ".csv", ".vcf")),
+            fileInput("concordanceFile1", "Upload File A", accept = c(".csv", ".xlsx", ".xlsm", ".xlsb", ".xls", ".vcf")),
+            fileInput("concordanceFile2", "Upload File B", accept = c(".csv", ".xlsx", ".xlsm", ".xlsb", ".xls", ".vcf")),
             checkboxInput("isPhased", "Phased genotypes", value = FALSE),
             actionButton("compareBtn", "Run Concordance Analysis", icon = icon("play"))
           ),

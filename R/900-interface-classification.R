@@ -7,7 +7,7 @@ classification_tab <- function() {
         title = "Leave-one-out",
         fluidRow(
           box(
-            fileInput("forPredFile", "Upload file", accept = c(".csv", "xlsx", "xlsm", "xlsb", "xls")),
+            fileInput("forPredFile", "Upload file", accept = c(".csv", ".xlsx", ".xlsm", ".xlsb", ".xls")),
             actionButton("runNaiveBayes", "Classify", icon = icon("align-justify")),
             uiOutput("downloadClassification_UI")
           ),
@@ -95,7 +95,7 @@ classification_tab <- function() {
         title = "Standard K-fold",
         fluidRow(
           box(
-            fileInput("crossValFile", "Upload File", accept = c("xlsx", "xlsm", "xlsb", "xls", ".csv")),
+            fileInput("crossValFile", "Upload File", accept = c(".csv", ".xlsx", ".xlsm", ".xlsb", ".xls")),
             checkboxInput("optimizeVals", "Optimize "),
             numericInput("kValue", "Set K value for K-fold cross validation", value = 10),
             numericInput("repsValue", "Repeats or sets of folds to run", value = 1),

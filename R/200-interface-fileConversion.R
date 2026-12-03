@@ -57,8 +57,8 @@ file_conversion_tab <- function() {
             conditionalPanel(
               condition = "input.inputType1 == 'csv1'",
               p("This feature automatically converts a CSV file to VCF"),
-              fileInput("CSVFile", "Upload File (CSV/Excel file)", accept = c(".csv", "xlsx", "xlsm", "xlsb", "xls")),
-              fileInput("lociMetaFile", "Upload loci/marker information (CSV/Excel file)", accept = c("xlsx", "xlsm", "xlsb", "xls", ".csv"))
+              fileInput("CSVFile", "Upload File (CSV/Excel file)", accept = c(".csv", ".xlsx", ".xlsm", ".xlsb", ".xls")),
+              fileInput("lociMetaFile", "Upload loci/marker information (CSV/Excel file)", accept = c(".csv", ".xlsx", ".xlsm", ".xlsb", ".xls"))
             ),
             actionButton("ConvertFILES", "Convert files", icon = icon("file-csv"))
           ),
@@ -120,13 +120,13 @@ file_conversion_tab <- function() {
         title = "Add Metadata",
         fluidRow(
           box(
-            fileInput("genotypeFile", "Genotype File or zipped files", accept = c(".vcf", ".bcf", ".gz", ".zip", ".tar", "csv", "xlsx", "xlsm", "xlsb", "xls", "vcf")),
+            fileInput("genotypeFile", "Genotype File or zipped files", accept = c(".vcf", ".bcf", ".gz", ".zip", ".tar", ".csv", ".xlsx", ".xlsm", ".xlsb", ".xls")),
             radioButtons("populationType", "Do samples come from a single population?",
               choices = c("Yes" = "single", "No" = "multiplepop")
             ),
             conditionalPanel(
               condition = "input.populationType == 'multiplepop'",
-              fileInput("refMetadata", "Upload file containing the metadata", accept = c(".csv", "xlsx", "xlsm", "xlsb", "xls")),
+              fileInput("refMetadata", "Upload file containing the metadata", accept = c(".csv", ".xlsx", ".xlsm", ".xlsb", ".xls")),
               uiOutput("metaHeader"),
               helpText("*Make sure to check the sample column."),
 
@@ -270,12 +270,12 @@ file_conversion_tab <- function() {
         fluidRow(
           box(
             width = 6,
-            fileInput("convertFile", "Upload Genotype File", accept = c("xlsx", "xlsm", "xlsb", "xls", ".csv")),
+            fileInput("convertFile", "Upload Genotype File", accept = c(".csv", ".xlsx", ".xlsm", ".xlsb", ".xls")),
             checkboxInput("refProvided", "Reference populations included in the file?", value = TRUE),
             helpText("See 'sample input formats' for guidance. If 'TRUE', assuming population metadata is included."),
             conditionalPanel(
               condition = "input.refProvided == false",
-              fileInput("refFile", "Upload Reference File", accept = c("xlsx", "xlsm", "xlsb", "xls", ".csv"))
+              fileInput("refFile", "Upload Reference File", accept = c(".csv", ".xlsx", ".xlsm", ".xlsb", ".xls"))
             ),
             checkboxInput("targetPop", "Classify a Target Population?", value = FALSE),
             conditionalPanel(
@@ -361,7 +361,7 @@ file_conversion_tab <- function() {
         fluidRow(
           box(
             width = 6,
-            fileInput("tostrFile", "Upload Genotype file", accept = c("xlsx", "xlsm", "xlsb", "xls", ".csv")),
+            fileInput("tostrFile", "Upload Genotype file", accept = c(".csv", ".xlsx", ".xlsm", ".xlsb", ".xls")),
             helpText("Use the 'Convert files' submodule if using VCF, BCF, or PLINK files. Population data is necessary."),
             radioButtons("systemFile", "Choose the operating system where STRUCTURE v2.3.4 is installed",
               choices = c("Linux" = "Linux", "Windows" = "Windows")
@@ -434,7 +434,7 @@ file_conversion_tab <- function() {
         fluidRow(
           box(
             width = 6,
-            fileInput("toArleFile", "Upload Genotype file", accept = c("xlsx", "xlsm", "xlsb", "xls", ".csv")),
+            fileInput("toArleFile", "Upload Genotype file", accept = c(".csv", ".xlsx", ".xlsm", ".xlsb", ".xls")),
             helpText("Use the 'Convert files' submodule if using VCF, BCF, or PLINK files. Population data is necessary."),
             checkboxInput("genotypicDataConv", "Using Genotypic Data? (Untick if haplotypic data)", value = TRUE),
             checkboxInput("gameticPhaseConv", "Gametic Phase known?", value = FALSE),

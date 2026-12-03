@@ -18,7 +18,7 @@ filtering_tab <- function() {
           fileInput("bimFileFilter", "PLINK BIM file", accept = c(".bim")),
           fileInput("famFileFilter", "PLINK FAM file", accept = c(".fam"))
         ),
-        fileInput("highlightRef", "Optional Reference file for highlighting (CSV/Excel file)", accept = c("xlsx", "xlsm", "xlsb", "xls", ".csv")),
+        fileInput("highlightRef", "Optional Reference file for highlighting (CSV/Excel file)", accept = c(".csv", ".xlsx", ".xlsm", ".xlsb", ".xls")),
         checkboxInput("enableDP", "Plot Depth of Coverage", value = TRUE),
         helpText("Depth of Coverage Plot only available if using a VCF file."),
         selectInput("colorPalette", "Color Palette", choices = rownames(RColorBrewer::brewer.pal.info), selected = "Set2"),

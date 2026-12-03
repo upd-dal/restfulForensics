@@ -7,7 +7,7 @@ forensic_params_tab <- function() {
         title = "Population Database",
         fluidRow(
           box(
-            fileInput("iisnpsFile", "Upload File", accept = c(".csv", "xlsx", "xlsm", "xlsb", "xls")),
+            fileInput("iisnpsFile", "Upload File", accept = c(".csv", ".xlsx", ".xlsm", ".xlsb", ".xls")),
             helpText("See 'Sample Input File' for accepted formats. Frequency table and genotype files are accepted."),
             actionButton("calcIISNPs", "Calculate", icon = icon("calculator")),
             uiOutput("downloadMetrics_UI"),
@@ -100,12 +100,12 @@ forensic_params_tab <- function() {
         title = "Calculate RMP for a Profile",
         box(
           checkboxInput("newPopDatabase", "Upload allele frequency for a population?", value = FALSE),
-          helpText("If FALSE, the data used for the 'Population Database' tab will be used"),
+          helpText("If FALSE, input file in 'Population Database' tab will be used."),
           conditionalPanel(
             condition = "input.newPopDatabase",
-            fileInput("newPopDataFile", "Upload population reference database", accept = c("xlsx", "xlsm", "xlsb", "xls", ".csv"))
+            fileInput("newPopDataFile", "Upload population reference database", accept = c(".csv", ".xlsx", ".xlsm", ".xlsb", ".xls"))
           ),
-          fileInput("fileProfile", "Upload Profile", accept = c(".csv", "xlsx", "xlsm", "xlsb", "xls", ".txt")),
+          fileInput("fileProfile", "Upload Profile", accept = c(".csv", ".xlsx", ".xlsm", ".xlsb", ".xls", ".txt")),
           numericInput("thetaValue", "Theta Value", min = 0, value = 0.01, max = 1),
           actionButton("calcRMP", "Calculate", icon = icon("calculator"))
         ),

@@ -4,7 +4,7 @@ structure_runs <- function() {
     tabName = "StructureRun",
     fluidRow(
       box(
-        fileInput("structureFile", "Upload File", accept = c(".csv", "xlsx", "xlsm", "xlsb", "xls")),
+        fileInput("structureFile", "Upload File", accept = c(".csv", ".xlsx", ".xlsm", ".xlsb", ".xls")),
         helpText("Input file should be similar to the output of the 'Convert to CSV' tab under 'File Conversion'"),
         numericInput("kMin", "Min K", value = 2, min = 1),
         numericInput("kMax", "Max K", value = 5, min = 1),
