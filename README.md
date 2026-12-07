@@ -190,7 +190,7 @@ by the ui. The pipeline is presented in Figures 1 and 2.
 | 2 | File Conversion | To Arlequin File | <ul><li>Datatype is automatically set to "Standard"</li><li>No option to specify genetic/group structure</li></ul> However, output can be manually edited using any text editor. |
 | 3 | Population Summary Statistics | Arlecore | <ul><li>Statistics calculated: Expected Heterozygosities, FST, and Coancestry Coefficient. There is also an option to calculate loci in LD and the Diversity and HWE metrics</li><li>Crowded labels on plots with >10 populations</li></ul> |
 | 4 | Population Structure Analysis | Run STRUCTURE v2.3.4 | Same limited parameters as set in the strataG R package |
-| 5 | Population Structure Analysis | Plot Structure results: Run CLUMPP | Visualization of CLUMPP results are different from the standard with the populations separated. |
+| 5 | Population Structure Analysis | Plot Structure results: Run CLUMPP | Visualization of CLUMPP results are different from the standard with the populations separated. Plots are not publication-ready.|
 | 6 | Forensic DNA Inference | Standard K-fold | Fixed range of values for tuning |
 | 7 | DNA Barcoding | Multiple Sequence Alignment | Only multiple sequence alignments can be performed |
 
