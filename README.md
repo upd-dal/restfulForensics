@@ -156,8 +156,7 @@ a sample workflow can be visualized as follows:
 Figure 1. Sample workflow for different forensic marker panels.
 
 The restful forensics has been tested using SNP data
-based on the 56 ForenSeq
-panel on biogeographical ancestry markers from the 1000 Genomes Project and Human Genome Diversity Projects' VCF files. 
+based on the 56 ForenSeq biogeographical ancestry markers from the 1000 Genomes Project and Human Genome Diversity Projects' VCF files. 
 The barcoding section has been tested on COI sequences of suspected [Pangolin samples](https://doi.org/10.1080/23802359.2016.1238752) 
 sourced from NCBI. 
 <br>
