@@ -215,6 +215,9 @@ Add option to perform pairwise alignments and export alignment as BAM/SAM.
 
 6. _*Additional Feature*_: Validation checks for total samples and populations before analysis.
 
+7. _*Dockerization*_: The containerization of restful forensics is currently ongoing.
+To release the Docker image of the shiny application.
+
 ## Citation Guide  
 To cite the application: Samin LC [aut], Soliven NFJ [aut], Salvador J [ctb], &  Matias AM [ctb]. (2025). restfulForensics (Version 1.1.0) [Computer software]. GitHub. https://github.com/upd-dal/restfulForensics
 
