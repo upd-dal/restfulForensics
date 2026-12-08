@@ -44,18 +44,38 @@ msa_tab <- function() {
               )
             ),
             tabPanel(
-              title = "Download Sample File",
-              p("The zipped data contains pangolin case samples (Luzcon et al., 2016)."),
-              tags$ul(
-                tags$a("Sample zipped FASTA file", href = "pangolins.zip", download = "pangolins.zip"),
-                p("FASTA files are case and select reference samples from",
-                  tags$a("Luczon et al. (2016)",
-                         href = "https://pmc.ncbi.nlm.nih.gov/articles/PMC7800584/",
-                         target = "_blank"
-                  ),
-                  " that are available on GenBank."
-                )
+              title = "Sample Data",
+              p("This module was tested using pangolin case and select reference samples from",
+                tags$a("Luczon et al. (2016)",
+                       href = "https://pmc.ncbi.nlm.nih.gov/articles/PMC7800584/",
+                       target = "_blank"
+                ),
+                " that are available on GenBank."
               ),
+              br(),
+              p("Case Samples GenBank Accession Numbers:"),
+              tags$ul(
+                tags$li(tags$a("TUB7 (KU207433)", href = "https://www.ncbi.nlm.nih.gov/nuccore/KU207433", target = "_blank")),
+                tags$li(tags$a("TUB18 (KU207434)", href = "https://www.ncbi.nlm.nih.gov/nuccore/KU207434", target = "_blank")),
+                tags$li(tags$a("TUB19 (KU207435)", href = "https://www.ncbi.nlm.nih.gov/nuccore/KU207435", target = "_blank")),
+                tags$li(tags$a("TUB20 (KU207436)", href = "https://www.ncbi.nlm.nih.gov/nuccore/KU207436", target = "_blank")),
+                tags$li(tags$a("TUB23 (KU207437)", href = "https://www.ncbi.nlm.nih.gov/nuccore/KU207437", target = "_blank")),
+                tags$li(tags$a("TUB24 (KU207438)", href = "https://www.ncbi.nlm.nih.gov/nuccore/KU207438", target = "_blank")),
+                tags$li(tags$a("TUB-M01 (KU207439)", href = "https://www.ncbi.nlm.nih.gov/nuccore/KU207439", target = "_blank")),
+                tags$li(tags$a("TUB-M05 (KU207440)", href = "https://www.ncbi.nlm.nih.gov/nuccore/KU207440", target = "_blank"))
+              ),
+              br(),
+              p("Reference Samples GenBank Accession Numbers:"),
+              tags$ul(
+                tags$li(tags$a("MLC01 (KF007327)", href = "https://www.ncbi.nlm.nih.gov/nuccore/KF007327", target = "_blank")),
+                tags$li(tags$a("MLC02 (KF007328)", href = "https://www.ncbi.nlm.nih.gov/nuccore/KF007328", target = "_blank")),
+                tags$li(tags$a("MLC03 (KF007329)", href = "https://www.ncbi.nlm.nih.gov/nuccore/KF007329", target = "_blank")),
+                tags$li(tags$a("MLC05 (KF007331)", href = "https://www.ncbi.nlm.nih.gov/nuccore/KF007331", target = "_blank")),
+                tags$li(tags$a("ZH02 (KC690307)", href = "https://www.ncbi.nlm.nih.gov/nuccore/KC690307", target = "_blank")),
+                tags$li(tags$a("ZH03 (KC690308)", href = "https://www.ncbi.nlm.nih.gov/nuccore/KC690308", target = "_blank")),
+                tags$li(tags$a("ZH04 (KC690309)", href = "https://www.ncbi.nlm.nih.gov/nuccore/KC690309", target = "_blank"))
+              ),
+              p("It is suggested to upload the FASTA files as a zipped folder.")
             )
           ),
           tabBox(
@@ -251,20 +271,37 @@ barcoding_tab <- function() {
                 )
               ),
               tabPanel(
-                title = "Sample Input Format/s",
+                title = "Sample Data",
                 p("The sample alignment files are generated from the 'MSA' tab
-                  using the pangolins (Luczon et al., 2016) case dataset aligned using ClustalW."),
+                  using the pangolin case and reference dataset",
+                  tags$a("Luczon et al. (2016)",
+                         href = "https://pmc.ncbi.nlm.nih.gov/articles/PMC7800584/",
+                         target = "_blank"
+                  ),
+                  " that are available on GenBank. Files are aligned using the ClustalW."
+                ),
+                br(),
+                p("Case Samples GenBank Accession Numbers:"),
                 tags$ul(
-                  tags$a("A. Sample files", href = "pangolins_samples.fa", download = "pangolins_samples.fa"),
-                  br(),
-                  tags$a("B. Sample reference files", href = "pangolins_ref.fa", download = "pangolins_ref.fa"),
-                  p("FASTA files used are case and select reference samples from",
-                    tags$a("Luczon et al. (2016)",
-                           href = "https://pmc.ncbi.nlm.nih.gov/articles/PMC7800584/",
-                           target = "_blank"
-                    ),
-                    " that are available on GenBank. Files are aligned using the 'MSA' submodule."
-                  )
+                  tags$li(tags$a("TUB7 (KU207433)", href = "https://www.ncbi.nlm.nih.gov/nuccore/KU207433", target = "_blank")),
+                  tags$li(tags$a("TUB18 (KU207434)", href = "https://www.ncbi.nlm.nih.gov/nuccore/KU207434", target = "_blank")),
+                  tags$li(tags$a("TUB19 (KU207435)", href = "https://www.ncbi.nlm.nih.gov/nuccore/KU207435", target = "_blank")),
+                  tags$li(tags$a("TUB20 (KU207436)", href = "https://www.ncbi.nlm.nih.gov/nuccore/KU207436", target = "_blank")),
+                  tags$li(tags$a("TUB23 (KU207437)", href = "https://www.ncbi.nlm.nih.gov/nuccore/KU207437", target = "_blank")),
+                  tags$li(tags$a("TUB24 (KU207438)", href = "https://www.ncbi.nlm.nih.gov/nuccore/KU207438", target = "_blank")),
+                  tags$li(tags$a("TUB-M01 (KU207439)", href = "https://www.ncbi.nlm.nih.gov/nuccore/KU207439", target = "_blank")),
+                  tags$li(tags$a("TUB-M05 (KU207440)", href = "https://www.ncbi.nlm.nih.gov/nuccore/KU207440", target = "_blank"))
+                ),
+                br(),
+                p("Reference Samples GenBank Accession Numbers:"),
+                tags$ul(
+                  tags$li(tags$a("MLC01 (KF007327)", href = "https://www.ncbi.nlm.nih.gov/nuccore/KF007327", target = "_blank")),
+                  tags$li(tags$a("MLC02 (KF007328)", href = "https://www.ncbi.nlm.nih.gov/nuccore/KF007328", target = "_blank")),
+                  tags$li(tags$a("MLC03 (KF007329)", href = "https://www.ncbi.nlm.nih.gov/nuccore/KF007329", target = "_blank")),
+                  tags$li(tags$a("MLC05 (KF007331)", href = "https://www.ncbi.nlm.nih.gov/nuccore/KF007331", target = "_blank")),
+                  tags$li(tags$a("ZH02 (KC690307)", href = "https://www.ncbi.nlm.nih.gov/nuccore/KC690307", target = "_blank")),
+                  tags$li(tags$a("ZH03 (KC690308)", href = "https://www.ncbi.nlm.nih.gov/nuccore/KC690308", target = "_blank")),
+                  tags$li(tags$a("ZH04 (KC690309)", href = "https://www.ncbi.nlm.nih.gov/nuccore/KC690309", target = "_blank"))
                 )
               )
             ),
