@@ -13,7 +13,8 @@ dashboard_tab <- function() {
            (i.e., principal component analysis), and calculate population summary statistics and forensic parameters.
            This version also contains modules for population structure analysis (i.e., STRUCTURE),
            forensic DNA inference/classification using ancestry- or phenotype-informative SNPs, and
-           DNA barcoding (i.e., multiple sequence alignment).")
+           DNA barcoding (i.e., multiple sequence alignment). This toolkit overall supports research and method
+           development, but is not a substitute for a laboratory internal validation which is a requirement before casework use.")
       ),
       tabBox(
         title = "Citation",

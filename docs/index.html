@@ -134,7 +134,7 @@
             <h1 class="section-title">I Introduction</h1>
             <p><b>restful forensics (Reproducible and Efficient Sequence Toolkit)</b> 
             is an open-source Windows-based platform for 
-            forensic genetics research workflow and method validation. This tool 
+            forensic genetics research workflow and method development. This tool 
             is built as a Shiny app in R and incorporates commonly used packages, 
             functions, and software for genetic data preparation, pre-processing, 
             and exploratory data analysis.</p>
@@ -153,6 +153,11 @@
             <br>
             <p>restful forensics is developed at the Natural Sciences Research Institute, 
             University of the Philippines Diliman, Quezon City.</p>
+            <br>
+            <p><em>
+               This toolkit supports research and method development, but it is not a substitute 
+               for a laboratory internal validation which is a requirement before casework use.
+            </em></p>
             
             <div class="page-navigation">
                <span></span>
@@ -216,17 +221,20 @@
                   <br>
                   <p>2. Launch the application</p>
                   <ul>
-                     <li><p>Change directory in R to where the repository was copied.</p></li>
-                     <li><p>Launch the application by copying and pasting the following commands to the console:
-                     <pre><code>
-                     source("install.R")
-                     shiny::runApp()
-                     </code></pre>
+                     <li>Either launch the RStudio Project File (restfulForensics.Rproj) from within the restfulForensics folder 
+                     or open RStudio/R and change directory to where the repository was copied:
+                     <code>setwd(“path/to/the/copied/repository/restfulForensics”)</code>.</li>
+                     <li><p>(Suggested for complete functionality) Save the executable files (*.exe) of the following
+                     under the <code>./restfulForensics</code> directory: 
+                     <a href="https://web.stanford.edu/group/pritchardlab/structure_software/release_versions/v2.3.4/html/structure.html">structure.exe</a>
+                     <a href="https://cmpg.unibe.ch/software/arlequin35/Arl35Downloads.html">arlecore64.exe</a>
+                     <a href="https://rosenberglab.stanford.edu/clumpp.html">CLUMPP.exe</a>
                      </p></li>
+                     <li>Automatically install the R dependencies by typing the following into the R console:
+                     <code>source("install.R")</code>.</li>
+                     <li>Launch the application by copying and pasting the following to the R console:
+                     <code>shiny::runApp()</code>.</li>
                   </ul>
-                  <br>
-                  <p>Automatically install dependencies using source("install.R")</p>
-                  <p>To be installed by the user: STRUCTURE, Arlecore, and CLUMPP</p>
                   
            </section>
            

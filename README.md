@@ -34,6 +34,8 @@ genetic data preprocessing and method validation into one interactive platform u
 widely used R packages and the incorporation of external software/executables into R
 for a unified workflow.
 
+This toolkit supports research and method development, but it is not a substitute 
+for a laboratory internal validation which is a requirement before casework use.
 
 ## Features
 restful forensics has 9 distinct modules with submodules for more specific tasks.
@@ -75,8 +77,8 @@ for sub/modules:
 *Module 6: Population Structure Analysis*
 | # | Feature | Description | Input file/s | Output | Related Tools |
 | :---: | :--- | :--- | :---: | :---: | :---: |
-| 1 | Run STRUCTURE v2.3.4 | Perform population structure analysis | CSV/Excel file | Structure (.str) file, STRUCTURE results, Q matrices, and .ind files | STRUCTURE v2.3.4 and [_strataG_](https://github.com/EricArcher/strataG) |
-| 2 | Plot STRUCTURE results | Find best K using Evanno and visualize STRUCTURE results | Zipped STRUCTURE Results | K values or Structure plot (.png and .pdf) | CLUMPP and [_strataG_](https://github.com/EricArcher/strataG) |
+| 1 | Run STRUCTURE v2.3.4 | Perform population structure analysis | CSV/Excel file | Structure (.str) file, STRUCTURE results, Q matrices, and .ind files | [STRUCTURE v2.3.4](https://web.stanford.edu/group/pritchardlab/structure_software/release_versions/v2.3.4/html/structure.html) and [_strataG_](https://github.com/EricArcher/strataG) |
+| 2 | Plot STRUCTURE results | Find best K using Evanno and visualize STRUCTURE results | Zipped STRUCTURE Results | K values or Structure plot (.png and .pdf) | [CLUMPP](https://rosenberglab.stanford.edu/clumpp.html) and [_strataG_](https://github.com/EricArcher/strataG) |
 
 *Module 7: Forensic Parameters* 
 | # | Feature | Description | Input file/s | Output | Related Tools |
@@ -139,15 +141,17 @@ git config --global user.email "you@example.com"
 
 
 2. Launch the application  
-- Change directory in R to where the repository was copied  
-- Launch the application by copying and pasting the following commands to the console: 
-```
-source("install.R")
-shiny::runApp()
-```  
+- Either launch the RStudio Project File (restfulForensics.Rproj) from within the restfulForensics folder or
+open RStudio/R and change directory to where the repository was copied 
+```setwd(“path/to/the/copied/repository/restfulForensics”)```
+- (Suggested for complete functionality) Save the executable files (*.exe) of the following
+under the ```./restfulForensics``` directory: [structure.exe](https://web.stanford.edu/group/pritchardlab/structure_software/release_versions/v2.3.4/html/structure.html), 
+[arlecore64.exe](https://cmpg.unibe.ch/software/arlequin35/Arl35Downloads.html), [CLUMPP.exe](https://rosenberglab.stanford.edu/clumpp.html)
+- Automatically install the R dependencies by typing the following into the R console:
+```source("install.R")```
+- Launch the application by copying and pasting the following to the R console:
+```shiny::runApp()```
   
-> Automatically installed dependencies > using ```source(install.R)```  
-> To be installed by the user: STRUCTURE, Arlecore, CLUMPP
 
 ## Example Workflow
 The modules within restful forensics can be run independently or as part of a workflow. For certain marker panels,
