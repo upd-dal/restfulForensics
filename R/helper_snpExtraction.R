@@ -19,11 +19,10 @@ create_range_file <- function(pos_input, addID = FALSE) {
 
   pos_df <- as.data.frame(pos_df)
 
-  if (ncol(pos_df) < 3) {
-    stop("Position file should contain the ff: [1] marker [2] chromosome [3] position")
-  }
-
   if (isTRUE(addID)) {
+    if (ncol(pos_df) < 3) {
+      stop("Position file should contain the ff: [1] marker [2] chromosome [3] position")
+    }
     chr <- as.character(trimws(pos_df[[2]]))
     pos <- as.numeric(pos_df[[3]])
     label <- as.character(trimws(pos_df[[1]]))
@@ -35,24 +34,13 @@ create_range_file <- function(pos_input, addID = FALSE) {
       LABEL = label,
       stringsAsFactors = FALSE
     )
-
-    range_file <- tempfile(pattern = "range", fileext = ".txt")
-
-    write.table(
-      range_df,
-      file = range_file,
-      row.names = FALSE,
-      col.names = FALSE,
-      quote = FALSE,
-      sep = "\t"
-    )
-
+    
     update_name <- data.frame(
       new = paste0(chr, ":", pos, sep = ""),
       id = label,
       stringsAsFactors = FALSE
     )
-
+    
     updated_file <- tempfile(pattern = "update_name", fileext = ".txt")
 
     write.table(
@@ -64,10 +52,14 @@ create_range_file <- function(pos_input, addID = FALSE) {
       sep = "\t"
     )
 
-    return(list(range_file = range_file, updated_file = updated_file))
+  #  return(list(range_file = range_file, updated_file = updated_file))
   } else {
-    chr <- as.character(pos_df[[2]])
-    pos <- as.numeric(pos_df[[3]])
+    if (ncol(pos_df) < 2) {
+      stop("Position file should contain the ff: [1] chromosome [2] position")
+    }
+    
+    chr <- trimws(as.character(pos_df[[1]]))
+    pos <- as.numeric(pos_df[[2]])
 
     range_df <- data.frame(
       CHR = chr,

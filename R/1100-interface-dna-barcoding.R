@@ -371,9 +371,15 @@ barcoding_tab <- function() {
               p(strong("Input file/s:"), "Aligned sequences (.msa, .fasta, .msf, .aln, .faa, .fas)."),
               p(strong("Parameter/s:"), "Length of kmer for barcode 1 and barcode 2 (separate)")
             ),
-            tabBox(
-              title = "Results",
-              tableOutput("evalBarcodesResult")
+            fluidRow(
+              tabBox(
+                title = "Results",
+                width = 12,
+                tabPanel(
+                  title = "Output",
+                  tableOutput("evalBarcodesResult")
+                )
+              )
             )
           )
         ),
@@ -397,9 +403,15 @@ barcoding_tab <- function() {
               p(strong("Input file/s:"), "Aligned sequences (.msa, .fasta, .msf, .aln, .faa, .fas)."),
               p(strong("Parameter/s:"), "Bootstrap value for query and reference samples.")
             ),
-            tabBox(
-              title = "Results",
-              tableOutput("tdrValues")
+            fluidRow(
+              tabBox(
+                title = "Results",
+                width = 12,
+                tabPanel(
+                  title = "Output",
+                  tableOutput("tdrValues")
+                )
+              )
             )
           )
         )

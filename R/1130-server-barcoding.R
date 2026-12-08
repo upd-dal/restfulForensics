@@ -337,7 +337,7 @@ barcoding_server <- function(input, output, session, rv) {
         queSpeRV(queSpe)
 
         result <- BarcodingR::TDR2(oneSpe, queSpe, boot = as.numeric(input$bootValue1), boot2 = as.numeric(input$bootValue2))
-
+        names(result) <- rownames(queSpe)
 
         tdrRV(result)
       },
@@ -350,12 +350,15 @@ barcoding_server <- function(input, output, session, rv) {
     enable("calculateTDR2")
   })
 
-  # issue with results, it prints and not stores
   output$tdrValues <- renderTable(
     {
       req(tdrRV())
-      data.frame(TDR = tdrRV())
+      result <- tdrRV()
+      
+      data.frame(Query = names(result),
+                 TDR = as.numeric(result),
+                 row.names = NULL)
     },
-    rownames = TRUE
+    hover = TRUE
   )
 }
