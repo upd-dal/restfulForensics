@@ -1,4 +1,4 @@
-#' Homogenize data format
+#' Validate genotype file
 #'
 #' @param input The input as a dataframe.
 #'
@@ -7,32 +7,52 @@ validate_gt_df <- function(df) {
   # Get first value of the third column, assumption is genotype
   val <- df[1, 3]
   is_a_char <- stringr::str_count(val, "[A-Za-z]") == 2
-  
+
   if (isFALSE(is_a_char)) {
     stop("Unsupported format: Genotype should be present by the third column. Only biallelic markers are accepted.")
   }
 }
 
+#' Validate population file
+#'
+#' @param df The input as a dataframe.
+#'
+#' @returns A boolean indicating whether the input file contains a single population column.
+validate_file <- function(df) {
+  validate_gt_df(df)
+  val <- df[1, 2]
+  with_pop <- is.character(val) && !grepl("[/|]", val) && (stringr::str_count(val, "[A-Za-z]") > 2)
+
+  if (isFALSE(with_pop)) {
+    stop("File should contain a population column.")
+  }
+}
+
+#' Homogenize data format
+#'
+#' @param input The input as a dataframe.
+#'
+#' @returns Updated dataframe compatible for functions within restful forensics.
 clean_input_data <- function(file) {
-  val <- file[1, 3]
-  if (isTRUE(grepl("/", val))) {
-    file <- as.data.frame(file)
-  } else if (isTRUE(grepl("|", val))) {
-    file <- lapply(file, function(x) gsub("|", "/", x, fixed = TRUE))
-    file <- as.data.frame(file)
-  } else {
-    file[, 3:ncol(file)] <- lapply(file[, 3:ncol(file), drop = FALSE], function(x) {
+  file <- as.data.frame(file)
+
+  file[, 3:ncol(file)] <- lapply(
+    file[, 3:ncol(file), drop = FALSE],
+    function(x) {
       x <- as.character(x)
+      x <- trimws(x)
+      x[is.na(x)] <- "N"
+      x <- gsub("|", "/", x, fixed = TRUE)
       x <- sub("^([A-Za-z])([A-Za-z])$", "\\1/\\2", x)
       x
-    })
-  }
-  
+    }
+  )
+
   file[is.na(file)] <- "N"
   file <- file %>%
-    mutate(across(everything(), as.character)) %>%
-    mutate(across(everything(), ~ case_when(
-      .x %in% c("N/A", "NA", ".") ~ "N",
+    dplyr::mutate(dplyr::across(dplyr::everything(), as.character)) %>%
+    dplyr::mutate(dplyr::across(dplyr::everything(), ~ dplyr::case_when(
+      .x %in% c("N/A", "NA", "N/N", "./.", "NN", ".", "") ~ "N",
       TRUE ~ .x
     )))
   file <- as.data.frame(file)
@@ -83,12 +103,12 @@ convert_to_genind <- function(file, to_str = FALSE, popinfo = TRUE) {
     # Change Ind to numeric
     ind_only <- as.data.frame(file[, 1])
     ind_only$num <- rownames(ind_only)
-    
+
     Label <- file$Ind
     STR_label <- ind_only$num
     Pop <- file$Pop
     STR_pop <- pop_df_corr$num
-    csv_revised <- data.frame(Label, STR_label, Pop, STR_pop, file[,-c(1,2)])
+    csv_revised <- data.frame(Label, STR_label, Pop, STR_pop, file[, -c(1, 2)])
 
     ind <- as.character(ind_only$num)
     pop <- as.character(pops)
@@ -152,41 +172,46 @@ subset_genind_pop <- function(fsnps_gen, pops) {
 #' @returns The prefix of PLINK2.0 files.
 convert_to_plink2 <- function(input.file,
                               original_name = NULL,
-                              isplink = FALSE,
                               name = "convert_to_plink2",
                               output_chr = "26") {
   plink_path <- get_plink2_path()
+
   check_name <- if (is.null(original_name)) {
     input.file
   } else {
     original_name
   }
 
-  is_vcf <- grepl("\\.vcf(\\.gz)?$", check_name, ignore.case = TRUE)
-  is_bcf <- grepl("\\.bcf$", check_name, ignore.case = TRUE)
+  file_extension <- tolower(tools::file_ext(check_name))
+  flag <- switch(file_extension,
+    bed = "--bfile",
+    bim = "--bfile",
+    fam = "--bfile",
+    vcf = "--vcf",
+    gz = "--vcf",
+    bcf = "--bcf",
+    NULL
+  )
 
-  if (isplink == TRUE) {
-    args <- c(
-      "--bfile", input.file,
-      "--make-pgen",
-      "--sort-vars",
-      "--output-chr", output_chr,
-      "--out", name
-    )
-  } else if (is_vcf || is_bcf) {
-    input_flag <- if (is_bcf) "--bcf" else "--vcf"
-    args <- c(
-      input_flag, input.file,
-      "--make-pgen",
-      "--sort-vars",
-      "--output-chr", output_chr,
-      "--out", name
-    )
-  } else {
-    stop("Unsupported file type. Please provide a VCF, VCF.GZ, or BCF.")
+  if (is.null(flag)) {
+    stop("Unsupported file type: ", check_name)
   }
 
-  res <- system2(plink_path, args = args, stdout = TRUE, stderr = TRUE)
+  if (file_extension %in% c("bed", "bim", "fam")) {
+    input <- tools::file_path_sans_ext(input.file)
+  } else {
+    input <- input.file
+  }
+
+  args <- c(
+    flag, input,
+    "--make-pgen",
+    "--sort-vars",
+    "--output-chr", output_chr,
+    "--out", name
+  )
+
+  system2(plink_path, args = args, stdout = TRUE, stderr = TRUE)
   return(name)
 }
 
@@ -230,15 +255,14 @@ convert_to_plink <- function(input.file, name = "converted_to_plink") {
 #' @param output.dir The directory to save the unpacked files. Default is the working directory.
 #'
 #' @returns The prefix of the merged dataset.
-#prepare_input_dataset_archive <- function(df_list, ext, output.dir = ".") {
+# prepare_input_dataset_archive <- function(df_list, ext, output.dir = ".") {
 convert_merge_to_plink <- function(df_list, plink_files = FALSE, output.dir = ".") {
-  
   work_dir <- file.path(output.dir, "for_processing")
   dir.create(work_dir, showWarnings = FALSE, recursive = TRUE)
   merge_list_path <- file.path(work_dir, "merge_list.txt")
   prefixes <- c()
 
-  if (isFALSE(plink_files)){  
+  if (isFALSE(plink_files)) {
     for (f in df_list) {
       base <- sub("\\.vcf(\\.gz)?$|\\.bcf$", "", basename(f), ignore.case = TRUE)
       out_pref <- file.path(work_dir, paste0(base, "_p2"))
@@ -249,8 +273,8 @@ convert_merge_to_plink <- function(df_list, plink_files = FALSE, output.dir = ".
       prefixes <- c(prefixes, converted)
     }
   } else {
-      prefixes <- df_list
-    }
+    prefixes <- df_list
+  }
 
   if (length(prefixes) == 0) {
     stop("No valid files in the directory.")
@@ -270,19 +294,27 @@ convert_merge_to_plink <- function(df_list, plink_files = FALSE, output.dir = ".
 
 #' Evaluate and convert data files to PLINK
 #' @return Plink2 file prefix
-convert_files <- function(input_file, output.dir = ".") {
-  
+convert_files <- function(input_file, output.dir = ".", original_name = NULL) {
   if (!file.exists(input_file)) {
     stop("File not found.")
   }
-  
+
   # check if zipped or not
-  file_extension <- tools::file_ext(input_file)
+  file_extension <- tolower(
+    tools::file_ext(
+      if (!is.null(original_name)) original_name else input_file
+    )
+  )
+
+  if (!file_extension %in% c("zip", "tar", "bed", "bim", "fam", "vcf", "gz", "bcf")) {
+    stop("Unsupported file type. Should be VCF, BCF, PLINK or zipped files.")
+  }
+
   if (file_extension %in% c("zip", "tar")) {
     unpacked <- unpack_input_file(input_file, output.dir)
     files <- unpacked$data_files
     ext <- tools::file_ext(files[[1]])
-    
+
     if (ext %in% c("bed", "bim", "fam")) {
       unique_files <- unique(unlist(lapply(files, tools::file_path_sans_ext), use.names = FALSE))
       unique_files <- as.list(unique_files)
@@ -291,18 +323,10 @@ convert_files <- function(input_file, output.dir = ".") {
       merged_plink <- convert_merge_to_plink(files, output.dir = output.dir, plink_files = FALSE)
     }
     return(merged_plink$pgen_prefix)
-    
-  } else if (file_extension == "bed") {
-    input_prefix <- tools::file_path_sans_ext(input_file)
-    pgen_prefix <- file.path(output.dir, "input_pgen")
-    convert_to_plink2(input_file, original_name = input_prefix, isplink = TRUE, name = pgen_prefix, output_chr = "26")
-    return(pgen_prefix)
-    
   } else {
     pgen_prefix <- file.path(output.dir, "input_pgen")
-    convert_to_plink2(input_file, original_name = NULL, isplink = FALSE, name = pgen_prefix, output_chr = "26")
+    convert_to_plink2(input_file, original_name = original_name, name = pgen_prefix, output_chr = "26")
     return(pgen_prefix)
-    
   }
 }
 
@@ -332,9 +356,10 @@ convert_from_plink2 <- function(prefix,
 
   if (output_type == "plink2") {
     files <- list.files(
-      path = dirname(out_prefix),
-      pattern = paste0("^", basename(out_prefix), "\\."),
-      full.names = TRUE
+      path = dirname(prefix),
+      pattern = paste0("^", basename(prefix), "\\.(pgen|pvar|psam)(\\.zst)?$"),
+      full.names = TRUE,
+      ignore.case = TRUE
     )
     zip_path <- paste0(out_prefix, ".zip")
     zip::zipr(zipfile = zip_path, files = files)
@@ -362,12 +387,12 @@ convert_from_plink2 <- function(prefix,
 
   if (output_type == "csv2") {
     vcf_file <- convert_from_plink2(prefix, "vcf2", output.dir)
-    csv <- vcf_to_csv(
+    df <- vcf_to_df(
       vcf_file,
       ref = ref,
       output.dir = output.dir
     )
-    return(csv)
+    return(df)
   }
 }
 
@@ -408,13 +433,12 @@ merge_plink2_files <- function(base_prefix, merge_list, output_prefix) {
 #' @param output.dir (optional) The output directory to save input files if zipped. Default is working directory.
 #'
 #' @returns The dataframe of merged metadata with genotype information.
-vcf_to_csv <- function(files, ref = NULL, output.dir = ".") {
+vcf_to_df <- function(files, ref = NULL, output.dir = ".") {
   extension <- tools::file_ext(files)
 
   if (extension %in% c("vcf", "gz")) {
     raw_file <- load_vcf_files(files, output.dir = output.dir)
     raw_file <- dplyr::rename(raw_file, Sample = 1)
-    #raw_file$Sample <- gsub("HGDP([0-9]+)_HGDP\\1$", "HG\\1", raw_file$Sample)
     raw_file$Sample <- trimws(raw_file$Sample)
   } else {
     stop("Input is not a VCF file.")
@@ -423,10 +447,9 @@ vcf_to_csv <- function(files, ref = NULL, output.dir = ".") {
   final_df <- raw_file
 
   if (is.null(ref)) {
-     
     return(list(
-       with_meta = as.data.frame(final_df),
-       missing = NULL
+      with_meta = as.data.frame(final_df),
+      missing = NULL
     ))
   } else {
     merged <- add_metadata(final_df, ref)
@@ -436,13 +459,12 @@ vcf_to_csv <- function(files, ref = NULL, output.dir = ".") {
 
 
 #' Add metadata to dataframes
-#' 
+#'
 #' @param df The dataframe containing sample and genotype information.
 #' @param metadata The dataframe containing the sample and population information. Sample name should match the samples with genotype information.
 add_metadata <- function(df, metadata) {
-  validate_gt_file(df)
   df <- clean_input_data(df)
-  
+
   # check if single population
   if (is.character(metadata) && length(metadata) == 1) {
     df$Pop <- metadata
@@ -455,26 +477,27 @@ add_metadata <- function(df, metadata) {
     ref_data <- data.frame(metadata)
     ref_data <- dplyr::rename(ref_data, Sample = 1)
     final_df <- dplyr::rename(df, Sample = 1)
-    
+
     # normalize sample sections
     ref_data$Sample <- gsub("[^a-z0-9]", "", tolower(as.character(ref_data$Sample)))
     final_df$Sample <- gsub("[^a-z0-9]", "", tolower(as.character(final_df$Sample)))
-    
+
     samples_vcf <- final_df$Sample
     samples_ref <- ref_data$Sample
-    
+
     if (sum(samples_vcf %in% samples_ref) == 0) {
       stop("Sample IDS do not match between VCF and metadata.")
     }
-    
+
     cols <- colnames(ref_data)
-    
+
     with_meta_data <- final_df %>%
       dplyr::inner_join(ref_data, by = "Sample") %>%
-      relocate(cols, .after = 1) 
-    
+      relocate(cols, .after = 1)
+    with_meta_data <- dplyr::rename(with_meta_data, Pop = 2)
+
     missing_meta <- final_df %>% dplyr::anti_join(ref_data, by = "Sample")
-    
+
     return(list(
       with_meta = with_meta_data,
       missing = missing_meta
@@ -494,13 +517,13 @@ to_binary <- function(df, markers = marker.file) {
   data <- df[, -c(1, 2)]
   data <- data.frame(t(data))
   row_name <- data.frame(rownames(data))
-  
+
   data <- lapply(data, function(x) {
     x <- gsub("/", "", x, fixed = TRUE)
-    x[x=="N"] <- ""
+    x[x == "N"] <- ""
     x
-    })
-  
+  })
+
   data <- as.data.frame(data)
   revised_data <- data.frame(row_name, data)
   revised_data <- dplyr::rename(revised_data, ID = 1)
@@ -508,7 +531,7 @@ to_binary <- function(df, markers = marker.file) {
   marker <- as.data.frame(markers)
   marker <- marker[, -c(2, 3, 4)]
   marker <- marker[, 1:3]
-  marker <- marker %>% mutate(across(tidyselect::everything(), ~ case_when(
+  marker <- marker %>% dplyr::mutate(dplyr::across(tidyselect::everything(), ~ case_when(
     . == "A" ~ "AA",
     . == "T" ~ "TT",
     . == "C" ~ "CC",
@@ -519,17 +542,17 @@ to_binary <- function(df, markers = marker.file) {
 
   df_marker <- merge(marker, revised_data, by = "ID", all.x = TRUE)
   df_marker <- df_marker %>%
-    mutate(across(
-      ends_with("_id"),
+    dplyr::mutate(dplyr::across(
+      tidyselect::ends_with("_id"),
       ~ case_when(
-        .x == "" ~ "",
-        .x == "N" ~ "",
+        .x == "" ~ 3,
+        .x == "N" ~ 3,
         .x == df_marker$REF ~ 0,
         .x == df_marker$ALT ~ 2,
         TRUE ~ 1
       )
     ))
-
+  df_marker[df_marker == 3] <- NA
   final_df <- df_marker[, -c(1, 2, 3)]
   final_df <- data.frame(t(final_df))
   return(final_df)
@@ -543,11 +566,11 @@ to_binary <- function(df, markers = marker.file) {
 #'
 #' @returns A gentibble object.
 csv_to_gentibble <- function(file, loci.meta = loci.meta) {
-  df <- load_csv_xlsx_files(file)
+  df <- file
   validate_gt_df(df)
   df <- clean_input_data(df)
   df <- as.data.frame(df)
-  
+
   meta <- df[, 1:2]
   meta <- dplyr::rename(meta, id = 1, population = 2)
 
@@ -583,20 +606,19 @@ csv_to_gentibble <- function(file, loci.meta = loci.meta) {
 #'
 #' @returns The dataframe of widened and merged genotype files.
 widen_genotype_file <- function(files = files,
-                                #population = NULL,
+                                # population = NULL,
                                 output.dir = ".") {
   if (!file.exists(files)) {
     stop("File does not exist in the working directory")
   } else {
     files_raw <- unpack_input_file(files, output.dir = output.dir)
-}
+  }
 
   data_list <- files_raw$data_files
   all.list <- list()
 
-  # check file extension
   f_ext <- tools::file_ext(data_list[1])
-  
+
   if (f_ext %in% c(".csv", "xlsx", "xlsm", "xlsb", "xls")) {
     for (x in data_list) {
       all.list[[x]] <- load_csv_xlsx_files(x)
@@ -633,7 +655,7 @@ widen_genotype_file <- function(files = files,
   Samples <- rownames(corrected)
   corrected <- data.frame(Samples, corrected)
   rownames(corrected) <- NULL
-  
+
   return(corrected)
 }
 
@@ -674,21 +696,17 @@ to_snipper <- function(input,
                        target.pop = TRUE,
                        population.name = NULL,
                        markers = snps) {
-  if (is.data.frame(input)) {
-    input.file <- input
-  } else {
-    stop("Input file is not a dataframe.")
-  }
-  
-  input.file <- input.file %>% dplyr::mutate(
-    dplyr::across(tidyselect::everything(), as.character)) %>%
-    dplyr::mutate(dplyr::across(
-      tidyselect::everything(), ~ {
-        x <- trimws(.x)
-        x[is.na(x) | x == "" | x %in% c("N/A", "NA", "N")] <- "NN"
-        x
-      }
-    ))
+  input.file <- clean_input_data(input)
+
+  validate_gt_df(input.file)
+
+  input.file <- input.file %>%
+    dplyr::mutate(dplyr::across(dplyr::everything(), as.character)) %>%
+    dplyr::mutate(dplyr::across(dplyr::everything(), ~ dplyr::case_when(
+      .x == "N" ~ "N/N",
+      TRUE ~ .x
+    )))
+  input.file <- as.data.frame(input.file)
 
   tosnipper <- lapply(
     input.file,
@@ -697,9 +715,13 @@ to_snipper <- function(input,
     }
   )
   tosnipper <- as.data.frame(tosnipper)
-  
+
+  tosnipper[-1] <- as.data.frame(lapply(tosnipper[-1], function(x) {
+    ifelse(nchar(x) == 1, paste(x, "N"), x)
+  }))
+
   tosnipper <- dplyr::rename(tosnipper, Sample = 1)
-  reference <- dplyr::rename(references, Sample = 1)
+  reference <- dplyr::rename(references, Sample = 1, Pop = 2)
 
   if (class(tosnipper$Sample) != "character") {
     tosnipper$Sample <- as.character(tosnipper$Sample)
@@ -709,44 +731,33 @@ to_snipper <- function(input,
     reference$Sample <- as.character(reference$Sample)
   }
 
-  matched <- tosnipper %>% dplyr::left_join(reference, by = "Sample")
+  matched <- tosnipper %>%
+    dplyr::left_join(reference, by = "Sample") %>%
+    dplyr::mutate(Population = Pop, .before = "Sample")
+  matched <- matched[, -ncol(matched)]
+
   last.col <- as.integer(ncol(matched))
-  sec.last <- last.col - 1
-  Superpop <- as.data.frame(matched[, last.col])
-  Population <- as.data.frame(matched[, sec.last])
-  Sample <- as.data.frame(matched$Sample)
-  data <- as.data.frame(matched[, 2:ncol(matched) - 1])
-  drops <- "Sample"
-  data <- data[, !(names(data) %in% drops)]
-  print(Superpop)
-  print(Population)
-
-  to_excel <- dplyr::bind_cols(Population, Superpop, Sample, data)
-  to_excel <- dplyr::rename(to_excel, Population = 1, Superpop = 2, Sample = 3)
-
-  tosnpr_split <- split(to_excel, to_excel$Population)
+  tosnpr_split <- split(matched, matched$Population)
   tosnpr_split <- tosnpr_split %>% map(`rownames<-`, NULL)
   tosnpr_split <- lapply(
     tosnpr_split,
     function(x) {
-      x$No <- rownames(x)
-      as.data.frame(x)
-      data <- as.data.frame(x[, 2:ncol(x) - 2])
-      Sample <- x[, 1]
-      x <- dplyr::bind_cols(x$No, Sample, data)
+      rownames(x) <- NULL
+      x <- dplyr::bind_cols(as.data.frame(rownames(x)), x) %>%
+        dplyr::rename(No = 1)
     }
   )
 
   merged <- plyr::ldply(tosnpr_split, data.frame)
-  merged <- merged[, -c(1, 3)]
+  merged <- merged[, -1]
 
-  if (target.pop == TRUE) {
+  if (isTRUE(target.pop) == TRUE) {
     target <- merged[merged$Population == population.name, ]
     target$snpr <- "0"
     non.target <- merged[merged$Population != population.name, ]
     non.target$snpr <- "1"
     merged2 <- dplyr::bind_rows(target, non.target)
-  } else if (target.pop == FALSE) {
+  } else if (isFALSE(target.pop)) {
     merged2 <- merged
     merged2$snpr <- "1"
   } else {
@@ -754,15 +765,14 @@ to_snipper <- function(input,
   }
 
   sample.count <- as.integer(nrow(merged2))
-  pop.only <- as.data.frame(merged2$Superpop)
+  pop.only <- as.data.frame(merged2$Population)
   pop.only <- pop.only[!duplicated(pop.only), ]
   pop.only <- as.data.frame(pop.only)
   pop.count <- as.integer(nrow(pop.only))
-  merged3 <- merged2[, -2]
-  merged3 <- as.data.frame(merged3)
+  merged3 <- as.data.frame(merged2)
 
-  names(merged3)[names(merged3) == "...1"] <- sample.count
-  names(merged3)[names(merged3) == "Superpop"] <- markers
+  names(merged3)[names(merged3) == "No"] <- sample.count
+  names(merged3)[names(merged3) == "Population"] <- markers
   names(merged3)[names(merged3) == "Sample"] <- pop.count
   names(merged3)[names(merged3) == "snpr"] <- ""
 

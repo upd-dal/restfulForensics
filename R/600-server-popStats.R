@@ -1,6 +1,5 @@
 pop_stats_server <- function(input, output, session, rv) {
   # =============== POPULATION STATISTICS =================#
-
   examplePop <- data.frame(
     Sample = c("Sample1", "Sample2", "Sample3", "Sample4", "..."),
     Population = c("POP1", "POP2", "POP3", "POP4", "..."),
@@ -31,25 +30,22 @@ pop_stats_server <- function(input, output, session, rv) {
   fstStats <- reactiveVal(NULL)
   fstData <- reactiveVal(NULL)
   afData <- reactiveVal(NULL)
-  statsMatrix <- reactiveVal(NULL)
-  hwMatrix <- reactiveVal(NULL)
   fstMatrix <- reactiveVal(NULL)
-
-  fsnps_gen <- reactive({
-    req(input$popStatsFile)
-    df <- load_csv_xlsx_files(input$popStatsFile$datapath)
-    cleaned <- clean_input_data(df)
-    convert_to_genind(cleaned, to_str = FALSE, popinfo = TRUE)
-  })
+  fstDataPlot <- reactiveVal(NULL)
+  fsnps_gen <- reactiveVal(NULL)
 
   observeEvent(input$runPopStats, {
     disable("runPopStats")
     req(input$popStatsFile)
-    
+
     withProgress(message = "Running population analysis...", value = 0, {
       tryCatch(
         {
-          req(fsnps_gen())
+          df <- load_csv_xlsx_files(input$popStatsFile$datapath)
+          cleaned <- clean_input_data(df)
+          validate_file(cleaned)
+          fsnpsgen <- convert_to_genind(cleaned, to_str = FALSE, popinfo = TRUE)
+          fsnps_gen(fsnpsgen)
 
           incProgress(0.4, detail = "Computing private alleles...")
           priv_alleles <- poppr::private_alleles(fsnps_gen())
@@ -71,16 +67,26 @@ pop_stats_server <- function(input, output, session, rv) {
           afData(af_stats)
 
           ## HWE
-          incProgress(0.8, detail = "Running HWE and FST calculations...")
-          hardy_weinberg_stats <- compute_hwe(fsnps_gen(), correction = input$correctionModel, alpha = input$alphaValue, chains = input$markovHWE)
+          incProgress(0.8, detail = "Running HWE test calculations...")
+          corr_model <- input$correctionModel
+          if (corr_model == "none") {
+            corr_model <- NULL
+          }
+          hardy_weinberg_stats <- compute_hwe(fsnps_gen(), correction = corr_model, alpha = input$alphaValue, chains = input$markovHWE)
           hardyWeinberg(hardy_weinberg_stats)
 
           ## FST
-          incProgress(1.0, detail = "Still running HWE and FST calculations...")
+          incProgress(1.0, detail = "Running FST calculations...")
           fst_stats <- compute_fst(fsnps_gen())
           fstStats(fst_stats)
           fst_data <- fstStats()$fst_dataframe
-          fstData(fst_data)
+          fstDataPlot(fst_data)
+          matrix_fst <- fst_data %>% tidyr::pivot_wider(
+            names_from = Site2,
+            values_from = Fst
+          )
+
+          fstData(as.data.frame(matrix_fst))
 
           showNotification("Rendering outputs, this might take some time...", type = "message", duration = 30)
 
@@ -92,14 +98,8 @@ pop_stats_server <- function(input, output, session, rv) {
           enable("runPopStats")
         }
       )
-
-      stats_matrix <- compute_pop_stats(fsnps_gen())
-      hw_matrix <- compute_hwe(fsnps_gen())
-      fst_matrix <- compute_fst(fsnps_gen())
-      statsMatrix(stats_matrix)
-      hwMatrix(hw_matrix)
-      fstMatrix(fst_matrix)
     })
+    enable("runPopStats")
   })
 
   output$privateAlleleTable <- DT::renderDataTable(
@@ -114,7 +114,12 @@ pop_stats_server <- function(input, output, session, rv) {
   })
 
   output$heterozygosity_table <- DT::renderDataTable({
-    popStats()$heterozygosity
+    het_values <- popStats()$heterozygosity
+    het_long <- het_values %>% tidyr::pivot_wider(
+      names_from = Variable,
+      values_from = Value
+    )
+    het_long
   })
 
   output$heterozygosity_plot <- renderImage(
@@ -136,7 +141,8 @@ pop_stats_server <- function(input, output, session, rv) {
   )
 
   output$inbreeding_table <- DT::renderDataTable({
-    popStats()$inbreeding_coeff
+    ic <- popStats()$inbreeding_coeff
+    rownames(ic) <- NULL
   })
 
   output$ttest_table <- DT::renderDataTable({
@@ -179,29 +185,8 @@ pop_stats_server <- function(input, output, session, rv) {
     options = list(scrollX = TRUE)
   )
 
-  output$fstMatrixUI <- renderUI({
-    fst <- fstStats()$fst_matrix
-    if (is.list(fst) && "message" %in% names(fst)) {
-      tags$p(style = "color:gray;", fst$message)
-    } else {
-      DT::dataTableOutput("fstMatrixTable")
-    }
-  })
-
-  output$fstMatrixTable <- DT::renderDataTable(
-    {
-      matrix_data <- matrix(unlist(fstStats()$fst_matrix),
-        nrow = sqrt(length(fstStats()$fst_matrix)),
-        byrow = TRUE
-      )
-      rownames(matrix_data) <- colnames(matrix_data) <- attr(fsnps_gen(), "pop.names")
-      as.data.frame(matrix_data)
-    },
-    options = list(scrollX = TRUE)
-  )
-
   output$fstDfTable <- DT::renderDataTable({
-    fstStats()$fst_dataframe
+    fstData()
   })
 
   output$fst_heatmap_plot <- renderImage(
@@ -209,7 +194,7 @@ pop_stats_server <- function(input, output, session, rv) {
       req(fstData())
 
       plot_path <- plot_fst(
-        fst_df = fstData(),
+        fst_df = fstDataPlot(),
         out_dir = tempdir(),
         show_values = input$incLabels
       )
@@ -265,13 +250,13 @@ pop_stats_server <- function(input, output, session, rv) {
       paste0("population-statistics-results_", timestamp, ".xlsx")
     },
     content = function(file) {
-      req(statsMatrix(), hwMatrix(), fstMatrix(), privAlleles(), afData())
+      req(popStats(), hardyWeinberg(), fstData(), privAlleles(), afData())
       path <- export_pop_results(
         allele_freq = afData(),
         priv_alleles = privAlleles(),
-        stats_matrix = statsMatrix(),
-        hw_matrix = hwMatrix(),
-        fst_matrix = fstMatrix(), dir = tempdir()
+        stats_matrix = popStats(),
+        hw_matrix = hardyWeinberg(),
+        fst_matrix = fstData(), dir = tempdir()
       )
 
       file.copy(path, file)
@@ -279,7 +264,7 @@ pop_stats_server <- function(input, output, session, rv) {
   )
 
   output$downloadStatsXLSX_UI <- renderUI({
-    req(statsMatrix(), hwMatrix(), fstMatrix(), privAlleles())
+    req(popStats(), hardyWeinberg(), fstStats(), privAlleles())
     downloadButton("downloadStatsXLSX", "Download Results (excel)")
   })
 
@@ -314,109 +299,128 @@ pop_stats_server <- function(input, output, session, rv) {
   arlequinLD <- reactiveVal(NULL)
   locusData <- reactiveVal(NULL)
 
-  arlecore_path <- get_arlecore_path
-  
-  observe({
-    shinyjs::toggleState("runArlecore", (!is.null(input$fileForArlecoreGT) || !is.null(input$fileForArlecoreARP)) && file.exists(arlecore_path))
-  })
+  arlecore_path <- get_arlecore_path()
 
+  observe({
+    fileReady <- (!is.null(input$fileForArlecoreGT) || (!is.null(input$fileForArlecoreARP))) && file.exists(arlecore_path)
+    shinyjs::toggleState("runArlecore", fileReady)
+  })
+  
   observeEvent(input$runArlecore, {
     disable("runArlecore")
-
+    
     withProgress(message = "Analysis ongoing...", {
       tryCatch({
         incProgress(0.2, detail = "Loading input file...")
-        
+        rsids <- NULL
         if (!is.null(input$fileForArlecoreGT)) {
-        for_arp <- load_csv_xlsx_files(input$fileForArlecoreGT$datapath)
-        for_arp <- clean_input_data(for_arp)
+          for_arp <- load_csv_xlsx_files(input$fileForArlecoreGT$datapath)
+          for_arp <- clean_input_data(for_arp)
+          
+          rsids <- as.data.frame(colnames(for_arp)[-c(1, 2)])
+          rsids <- data.frame(rownames(rsids), rsids)
+          locusData(rsids)
+          
+          # All null values are "N", set to ""
+          for_arp <- for_arp %>%
+            mutate(across(everything(), ~ case_when(
+              . == "N" ~ "",
+              TRUE ~ .x
+            )))
+          for_arp <- as.data.frame(for_arp)
+          
+          arp_file <- build_arp_per_population(for_arp,
+                                               genotypic_data = as.numeric(input$genotypicData),
+                                               gametic_phase = as.numeric(input$gameticPhase),
+                                               recessive_data = as.numeric(input$recessiveData),
+                                               locus_sep = input$locusSep,
+                                               output.prefix = "arp_file",
+                                               data_type = "STANDARD"
+          )
+          arp_filename <- "arp_file"
+        } else if (!is.null(input$fileForArlecoreARP)) {
+          arp_file <- input$fileForArlecoreARP$datapath
+          arp_filename <- tools::file_path_sans_ext(input$fileForArlecoreARP$name)
+          
+          arp_file <- file.path(dirname(input$fileForArlecoreARP$datapath), paste0(arp_filename, ".arp"))
+          
+          file.copy(input$fileForArlecoreARP$datapath, arp_file, overwrite = TRUE)
+        }
         
-        rsids <- as.data.frame(colnames(for_arp)[-c(1, 2)])
-        rsids <- data.frame(rownames(rsids), rsids)
-        locusData(rsids)
+        arlequinFile(arp_file)
         
-        # All null values are "N", set to ""
-        for_arp <- for_arp %>%
-          mutate(across(everything(), ~ case_when(
-            . == "N" ~ "",
-            TRUE ~ .x
-          )))
-        for_arp <- as.data.frame(for_arp)
-        
-        arp_file <- build_arp_per_population(for_arp,
-                                             genotypic_data = as.numeric(input$genotypicData),
-                                             gametic_phase = as.numeric(input$gameticPhase),
-                                             recessive_data = as.numeric(input$recessiveData),
-                                             locus_sep = input$locusSep,
-                                             output.prefix = "arp_file",
-                                             data_type = "STANDARD"
-        )
-      } else if (!is.null(input$fileForArlecoreARP)) {
-        arp_file <- input$fileForArlecoreARP$datapath
-      }
-      
-      arlequinFile(arp_file)
-
-      incProgress(0.4, detail = "Running arlecore...")
-      # returns path of res folder
-      ld_value <- input$calcLD
-      hwe_value <- input$calcHWE
-      results <- run_arlequin(arp_file, ld = ld_value, hwe = hwe_value, arlecore_path = arlecore_path)
+        incProgress(0.4, detail = "Running arlecore...")
+        # returns path of res folder
+        ld_value <- input$calcLD
+        hwe_value <- input$calcHWE
+        results <- run_arlequin(arp_file, ld = ld_value, hwe = hwe_value)
       }, error = function(e) {
         showNotification(paste("Error:", e$message), type = "error")
       }
       )
-
+      
       incProgress(0.8, detail = "Loading report...")
       # get report file
-      file_dir <- dirname(results)
-      xml_file <- file.path(results, "arp_file.xml")
-
+      file_dir <- results
+      xml_file <- file.path(file_dir, paste0(arp_filename, ".xml"))
+      
       if (!file.exists(xml_file)) {
         stop("Resulting 'arp_file.xml' report not found.")
       }
-
+      
       arlequinResult(xml_file)
-
+      
       doc <- xml2::read_xml(xml_file)
-
+      
       # run it separately
       pop_labels <- parse_pop_labels(doc)
       heterozygosity <- parse_sections_arlequin(doc, "sumExpHeterozygosity", sumExpectedHeterozygosity) # bar plot
       hwe <- heterozygosity[["data"]]
-      hwe$Locus <- rsids[[2]][
-        match(as.numeric(hwe$Locus), as.numeric(rsids[[1]]))
-      ]
+      
+      if (!is.null(rsids)) {
+        hwe$Locus <- rsids[[2]][
+          match(as.numeric(hwe$Locus), as.numeric(rsids[[1]]))
+        ]
+      }
       heterozygosity[["data"]] <- hwe
-
+      
       fst_matrix <- parse_sections_arlequin(doc, "PairFstMat", pairFstMatrix) # matrix of pairwise fst
       coancestry_coeff <- parse_sections_arlequin(doc, "coancestryCoefficients", coancestryCoeff) # pairwise of fst and reynolds
       pairwise_matrix <- parse_sections_arlequin(doc, "pairwiseDifferenceMatrix", pairwiseDiffMatrix)
-
+      
       
       if (isTRUE(input$calcHWE)) {
         population_diversity <- parse_pop_diversity(doc)
-        population_diversity$Locus <- rsids[[2]][
-          match(as.numeric(population_diversity$Locus), as.numeric(rsids[[1]]))
-        ]
+        
+        if (!is.null(rsids)) {
+          population_diversity$Locus <- rsids[[2]][
+            match(as.numeric(population_diversity$Locus), as.numeric(rsids[[1]]))
+          ]
+        }
+        
       } else {
         population_diversity <- NULL
       }
-
+      
       if (isTRUE(input$calcLD)) {
-        rsids_zero <- rsids
-        rsids_zero[[1]] <- seq(0, nrow(rsids_zero) - 1)
         ld_vals <- parse_ld(doc)
-        ld_vals$Locus1 <- rsids_zero[[2]][
-          match(ld_vals$Locus1, rsids_zero[[1]])
-        ]
-        ld_vals$Locus2 <- rsids_zero[[2]][
-          match(ld_vals$Locus2, rsids_zero[[1]])
-        ]
+        
+        if (!is.null(rsids)) {
+          rsids_zero <- rsids
+          rsids_zero[[1]] <- seq(0, nrow(rsids_zero) - 1)
+          
+          ld_vals$Locus1 <- rsids_zero[[2]][
+            match(ld_vals$Locus1, rsids_zero[[1]])
+          ]
+          ld_vals$Locus2 <- rsids_zero[[2]][
+            match(ld_vals$Locus2, rsids_zero[[1]])
+          ]
+        }
+        
       } else {
         ld_vals <- NULL
       }
-
+      
       arlequinPopLabels(pop_labels)
       arlequinHeterozygosity(heterozygosity)
       arlequinFstMatrix(fst_matrix)
@@ -425,7 +429,7 @@ pop_stats_server <- function(input, output, session, rv) {
       arlequinPopDiversity(population_diversity)
       arlequinLD(ld_vals)
     })
-
+    
     enable("runArlecore")
   })
 
@@ -543,14 +547,17 @@ pop_stats_server <- function(input, output, session, rv) {
       names_to = "Population",
       values_to = "Heterozygosity"
     )
-    colors_palette <- grDevices::colorRampPalette(RColorBr)
+    #colors_palette <- grDevices::colorRampPalette(RColorBrewer)
+    n_pop <- length(unique(data_long$Population))
+    colors_palette <- viridisLite::viridis(n_pop)
+    
     fig <- plotly::plot_ly(
       data = data_long,
       x = ~Locus,
       y = ~Heterozygosity,
       type = "bar",
       color = ~Population,
-      colors = "Viridis",
+      colors = colors_palette,
       text = ~Population
     ) %>%
       plotly::layout(
@@ -558,6 +565,8 @@ pop_stats_server <- function(input, output, session, rv) {
         xaxis = list(title = "Locus"),
         barmode = "group"
       )
+    
+    return(fig)
   })
 
   output$fst_arlecore <- DT::renderDataTable(

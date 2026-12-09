@@ -20,6 +20,9 @@ create_range_file <- function(pos_input, addID = FALSE) {
   pos_df <- as.data.frame(pos_df)
 
   if (isTRUE(addID)) {
+    if (ncol(pos_df) < 3) {
+      stop("Position file should contain the ff: [1] marker [2] chromosome [3] position")
+    }
     chr <- as.character(trimws(pos_df[[2]]))
     pos <- as.numeric(pos_df[[3]])
     label <- as.character(trimws(pos_df[[1]]))
@@ -31,24 +34,13 @@ create_range_file <- function(pos_input, addID = FALSE) {
       LABEL = label,
       stringsAsFactors = FALSE
     )
-
-    range_file <- tempfile(pattern = "range", fileext = ".txt")
-
-    write.table(
-      range_df,
-      file = range_file,
-      row.names = FALSE,
-      col.names = FALSE,
-      quote = FALSE,
-      sep = "\t"
-    )
-
+    
     update_name <- data.frame(
       new = paste0(chr, ":", pos, sep = ""),
       id = label,
       stringsAsFactors = FALSE
     )
-
+    
     updated_file <- tempfile(pattern = "update_name", fileext = ".txt")
 
     write.table(
@@ -60,10 +52,14 @@ create_range_file <- function(pos_input, addID = FALSE) {
       sep = "\t"
     )
 
-    return(list(range_file = range_file, updated_file = updated_file))
+  #  return(list(range_file = range_file, updated_file = updated_file))
   } else {
-    chr <- as.character(pos_df[[2]])
-    pos <- as.numeric(pos_df[[3]])
+    if (ncol(pos_df) < 2) {
+      stop("Position file should contain the ff: [1] chromosome [2] position")
+    }
+    
+    chr <- trimws(as.character(pos_df[[1]]))
+    pos <- as.numeric(pos_df[[2]])
 
     range_df <- data.frame(
       CHR = chr,
@@ -138,8 +134,6 @@ extract_by_pos_pgen <- function(pos_list,
   range_file <- create_range_file(pos_list, addID = FALSE)
 
   out_prefix <- file.path(output_dir, merged_file)
-
-  print(read.delim(range_file$range_file, header = FALSE))
 
   cmd <- paste(
     shQuote(plink_path),
@@ -223,7 +217,7 @@ extract_POStoID_pgen <- function(pos_list,
 calc_concordance <- function(file1, file2, phased = FALSE) {
   file1 <- clean_input_data(file1)
   file2 <- clean_input_data(file1)
-  
+
   file1 <- dplyr::rename(file1, Ind = 1)
   file2 <- dplyr::rename(file2, Ind = 1)
   file_list <- list(file1, file2)
@@ -267,21 +261,8 @@ calc_concordance <- function(file1, file2, phased = FALSE) {
   ID <- merged$markers
   merged <- clean_input_data(merged)
 
-  if (phased == TRUE) {
-    message("Assuming the data are haplotypes.")
+  if (isFALSE(phased)) {
     merged <- merged %>% dplyr::mutate(across(tidyselect::everything(), ~ case_when(
-      . == "A" ~ "A/A",
-      . == "T" ~ "T/T",
-      . == "C" ~ "C/C",
-      . == "G" ~ "G/G",
-      TRUE ~ .x
-    )))
-  } else if (phased == FALSE) {
-    merged <- merged %>% dplyr::mutate(across(tidyselect::everything(), ~ case_when(
-      . == "A" ~ "A/A",
-      . == "T" ~ "T/T",
-      . == "C" ~ "C/C",
-      . == "G" ~ "G/G",
       . == "T/C" ~ "C/T",
       . == "T/G" ~ "G/T",
       . == "T/A" ~ "A/T",
@@ -290,8 +271,6 @@ calc_concordance <- function(file1, file2, phased = FALSE) {
       . == "C/A" ~ "A/C",
       TRUE ~ .x
     )))
-  } else {
-    stop("Parameter haplotype is required.")
   }
 
   overlap1 <- merged %>% dplyr::select(dplyr::ends_with(".x"))

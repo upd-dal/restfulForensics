@@ -55,11 +55,11 @@ snp_extraction_tab <- function() {
             tabPanel(
               title = "Download Sample Files",
               tags$ul(
-                tags$a("A. Sample VCF file", href = "sample_hgdp.vcf", download = "sample_hgdp.vcf"),
+                tags$a("A. Sample VCF file", href = "sample.vcf", download = "sample.vcf"),
+                helpText("File consists of 56 ForenSeq aiSNP data from merged 1KGP and HGDP samples."),
+                tags$a("B. Sample marker metadata file (with rsID)", href = "marker_info2.xlsx", download = "marker_info2.xlsx"),
                 br(),
-                tags$a("B. Sample marker metadata file (with rsID)", href = "marker_info2.csv", download = "marker_info2.csv"),
-                br(),
-                tags$a("C. Sample marker metadata file (wihout rsID)", href = "marker_noid.csv", download = "marker_noid.csv")
+                tags$a("C. Sample marker metadata file (wihout rsID)", href = "marker_noid.xlsx", download = "marker_noid.xlsx")
               )
             )
           )
@@ -86,8 +86,8 @@ snp_extraction_tab <- function() {
         title = "Concordance Analysis",
         fluidRow(
           box(
-            fileInput("concordanceFile1", "Upload File A", accept = c("xlsx", "xlsm", "xlsb", "xls", ".csv", ".vcf")),
-            fileInput("concordanceFile2", "Upload File B", accept = c("xlsx", "xlsm", "xlsb", "xls", ".csv", ".vcf")),
+            fileInput("concordanceFile1", "Upload File A", accept = c(".csv", ".xlsx", ".xlsm", ".xlsb", ".xls", ".vcf")),
+            fileInput("concordanceFile2", "Upload File B", accept = c(".csv", ".xlsx", ".xlsm", ".xlsb", ".xls", ".vcf")),
             checkboxInput("isPhased", "Phased genotypes", value = FALSE),
             actionButton("compareBtn", "Run Concordance Analysis", icon = icon("play"))
           ),
@@ -107,14 +107,20 @@ snp_extraction_tab <- function() {
             tabPanel(
               title = "Sample Input Format/s",
               h4("File Format (for concordance)"),
-              tableOutput("exampleTable")
+              tableOutput("exampleTable"),
+              hr(),
+              p(strong("Notes:"), "Types of representations recognized as 'missing data' are 'N/A', 'NA', 'N/N', 'NN', './.', '.', and empty cells.
+              Missing data are standardized to 'N'.")
             ),
             tabPanel(
               title = "Download Sample Files",
               tags$ul(
                 tags$a("Sample CSV file (1)", href = "sample1_for_concordance.csv", download = "sample1_for_concordance.csv"),
+                helpText("File consists of 56 ForenSeq aiSNP data from merged 1KGP and HGDP samples with population labels."),
                 br(),
-                tags$a("Sample CSV file (2)", href = "sample2_for_concordance.csv", download = "sample2_for_concordance.csv")
+                tags$a("Sample CSV file (2)", href = "sample2_for_concordance.csv", download = "sample2_for_concordance.csv"),
+                helpText("File consists of 56 ForenSeq aiSNP data from merged 1KGP and HGDP samples with population labels.. 
+                         Some genotypes are removed for demonstration purposes."),
               )
             )
           )

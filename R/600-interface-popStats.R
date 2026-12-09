@@ -9,9 +9,20 @@ popstats_tab <- function() {
           title = "R-based Calculations",
           fluidRow(
             box(
-              fileInput("popStatsFile", "Upload File", accept = c("xlsx", "xlsm", "xlsb", "xls", ".csv")),
+              fileInput("popStatsFile", "Upload File", accept = c(".csv", ".xlsx", ".xlsm", ".xlsb", ".xls")),
               numericInput("markovHWE", "Set Markov Chains for HWE calculations", value = 1000, min = 1000),
-              selectInput("correctionModel", "Select Correction Model", choices = c("Bonferroni" = "Bonferroni", "FDR" = "FDR")),
+              selectInput("correctionModel", "Select Correction Model",
+                choices = c(
+                  "None" = "none",
+                  "Bonferroni" = "bonferroni",
+                  "FDR" = "fdr",
+                  "Holm" = "holm",
+                  "Hochberg" = "hochberg",
+                  "Hommel" = "hommel",
+                  "Benjamini-Hochberg" = "BH",
+                  "Benjamini-Yekutieli" = "BY"
+                )
+              ),
               numericInput("alphaValue", "Set Alpha Value", value = 0.05, min = 0.00, max = 1),
               checkboxInput("incLabels", "Show FST values in Heatmap", value = FALSE),
               actionButton("runPopStats", "Analyze", icon = icon("magnifying-glass-chart")),
@@ -28,12 +39,16 @@ popstats_tab <- function() {
               tabPanel(
                 title = "Sample Input Format/s",
                 h4("Example: Population File Format"),
-                DT::dataTableOutput("examplePop_UI")
+                DT::dataTableOutput("examplePop_UI"),
+                hr(),
+                p(strong("Notes:"), "Types of representations recognized as 'missing data' are 'N/A', 'NA', 'N/N', 'NN', './.', '.', and empty cells.
+              Missing data are standardized to 'N'.")
               ),
               tabPanel(
                 title = "Download Sample Files",
                 tags$ul(
-                  tags$a("Sample CSV file", href = "sample.csv", download = "sample.csv")
+                  tags$a("Sample CSV file", href = "sample.csv", download = "sample.csv"),
+                  helpText("File consists of 56 ForenSeq aiSNP data from merged 1KGP and HGDP samples with population labels.")
                 )
               )
             )
@@ -85,8 +100,6 @@ popstats_tab <- function() {
               tabPanel(
                 title = "7. Fst Values",
                 h4("Pairwise Fst Matrix"),
-                uiOutput("fstMatrixUI"),
-                h4("Tidy Pairwise Fst Data"),
                 DT::dataTableOutput("fstDfTable"),
                 br(),
                 h4("Fst Heatmap"),
@@ -100,32 +113,60 @@ popstats_tab <- function() {
           title = "Arlecore",
           fluidRow(
             box(
-              radioButtons("inputArlecore", "Choose input type", choices = c("Genotype File" = "gtFile",
-                                                                             "ARP file (.arp)" = "arpFile")),
+              radioButtons("inputArlecore", "Choose input type", choices = c(
+                "Genotype File" = "gtFile",
+                "ARP file (.arp)" = "arpFile"
+              )),
               conditionalPanel(
                 condition = "input.inputArlecore == 'gtFile'",
-                fileInput("fileForArlecoreGT", "Upload Genotype File", accept = c("xlsx", "xlsm", "xlsb", "xls", "csv"))
+                fileInput("fileForArlecoreGT", "Upload Genotype File", accept = c(".csv", ".xlsx", ".xlsm", ".xlsb", ".xls")),
+                checkboxInput("genotypicData", "Using Genotypic Data? (Untick if haplotypic data)", value = TRUE),
+                checkboxInput("gameticPhase", "Gametic Phase known?", value = FALSE),
+                checkboxInput("recessiveData", "Using co-dominant data?", value = FALSE),
+                textInput("locusSep", "Symbol that separates alleles", value = "/"),
               ),
               conditionalPanel(
                 condition = "input.inputArlecore == 'arpFile'",
-                fileInput("fileForArlecoreARP", "Upload .arp File", accept = "arp")
+                fileInput("fileForArlecoreARP", "Upload .arp File", accept = ".arp")
               ),
+              hr(),
               checkboxInput("calcLD", "Perform linkage disequilibrium test?", value = FALSE),
               conditionalPanel(
                 condition = "input.calcLD",
                 helpText("The Markov Chains are automatically set to 10,000 steps")
               ),
-              
               checkboxInput("calcHWE", "Perform exact test of HWE?", value = FALSE),
               conditionalPanel(
                 condition = "input.calcHWE",
                 helpText("The Markov Chains are automatically set to 1,000,000 steps")
               ),
-              
               conditionalPanel(
                 condition = "input.calcHWE || input.calcLD",
                 helpText("Running will take some time and will take longer with more populations/samples.")
               ),
+#              checkboxInput("uploadARS", "Upload own parameter file (.ars)?", value = FALSE),
+#              conditionalPanel(
+#                condition = "input.uploadARS",
+#                fileInput("arsFile", "Upload .ars file", accept = "ars")
+#              ),
+#              conditionalPanel(
+#                condition = "!input.uploadARS",
+#                helpText("Options if using standard ars file included in restful forensics:"),
+#                checkboxInput("calcLD", "Perform linkage disequilibrium test?", value = FALSE),
+#                conditionalPanel(
+#                  condition = "input.calcLD",
+#                  helpText("The Markov Chains are automatically set to 10,000 steps")
+#                ),
+#                checkboxInput("calcHWE", "Perform exact test of HWE?", value = FALSE),
+#                conditionalPanel(
+#                  condition = "input.calcHWE",
+#                  helpText("The Markov Chains are automatically set to 1,000,000 steps")
+#                ),
+#                conditionalPanel(
+#                  condition = "input.calcHWE || input.calcLD",
+#                  helpText("Running will take some time and will take longer with more populations/samples.")
+#                )
+#              ),
               helpText("Run button will remain unavailable if Arlecore 64-bit executable is not found in the root directory."),
               actionButton("runArlecore", "Run Arlecore", icon = icon("arrow-up-right-from-square")),
               uiOutput("download_arlecore_results_UI")
@@ -145,13 +186,22 @@ popstats_tab <- function() {
               ),
               tabPanel(
                 title = "Sample Input Format/s",
-                DT::dataTableOutput("exampleForArlecore")
+                DT::dataTableOutput("exampleForArlecore"),
+                hr(),
+                p(strong("Notes:"), "Types of representations recognized as 'missing data' are 'N/A', 'NA', 'N/N', 'NN', './.', '.', and empty cells.
+              Missing data are standardized to '?' as recognized by the Arlequin/Arlecore tool.")
               ),
               tabPanel(
                 title = "Download Sample Files",
                 h4("Sample File"),
                 tags$ul(
-                  tags$a("Sample CSV file", href = "sample.csv", download = "sample.csv")
+                  tags$a("Sample CSV file", href = "sample.csv", download = "sample.csv"),
+                  helpText("File consists of 56 ForenSeq aiSNP data from merged 1KGP and HGDP samples with population labels."),
+                  br(),
+                  tags$a("Sample ARP file", href = "sample_arp.arp", download = "sample_arp.arp"),
+                  helpText("ARP file generated using the 'To Arlequin file' submodule with 'Sample CSV file' as input.")
+#                  br(),
+#                  tags$a("Sample parameter file - Arlecore (.ars file)", href = "arl_run.ars", download = "arl_run.ars")
                 )
               )
             ),

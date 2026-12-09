@@ -17,66 +17,68 @@ barcoding_server <- function(input, output, session, rv) {
     req(input$refBarcoding)
     req(input$queBarcoding)
 
-    tryCatch({
-      ref_seq <- alignment_to_dnabin(input$refBarcoding$datapath)
-    que_seq <- alignment_to_dnabin(input$queBarcoding$datapath)
+    tryCatch(
+      {
+        ref_seq <- alignment_to_dnabin(input$refBarcoding$datapath)
+        que_seq <- alignment_to_dnabin(input$queBarcoding$datapath)
 
-    refseq(ref_seq)
-    queseq(que_seq)
+        refseq(ref_seq)
+        queseq(que_seq)
 
-    # If not using kmer method
-    if (!isTRUE(input$kmerSelect)) {
-      result_identity <- BarcodingR::barcoding.spe.identify(
-        refseq(),
-        queseq(),
-        method = input$barcodingMethod
-      )
+        # If not using kmer method
+        if (!isTRUE(input$kmerSelect)) {
+          result_identity <- BarcodingR::barcoding.spe.identify(
+            refseq(),
+            queseq(),
+            method = input$barcodingMethod
+          )
 
-      if (input$barcodingMethod == "Bayesian") {
-        result <- result_identity[["output_identified"]]
-      } else {
-        result <- list(
-          success_rate = result_identity[["success.rates.ref"]],
-          output = result_identity[["output_identified"]]
-        )
+          if (input$barcodingMethod == "Bayesian") {
+            result <- result_identity[["output_identified"]]
+          } else {
+            result <- list(
+              success_rate = result_identity[["success.rates.ref"]],
+              output = result_identity[["output_identified"]]
+            )
+          }
+        } else {
+          if (input$kmerType == "Fuzzy-set Method and kmer") {
+            result_identity <- BarcodingR::barcoding.spe.identify2(
+              refseq(),
+              queseq(),
+              kmer = input$kmerValueFuzzy,
+              optimization = input$optimizationKMER
+            )
+
+            result <- list(
+              model_success = result_identity[["model.success"]],
+              output = result_identity[["output_identified"]]
+            )
+          } else if (input$kmerType == "BP-based Method and kmer") {
+            result_identity <- BarcodingR::bbsik(
+              refseq(),
+              queseq(),
+              kmer = input$kmerValueBP,
+              UseBuiltModel = input$builtModel,
+              lr = input$lrValue,
+              maxit = input$maxitValue
+            )
+
+            result <- list(
+              success_rate = result_identity[["success.rates.ref"]],
+              output = result_identity[["output_identified"]]
+            )
+          }
+        }
+
+        resultIdentity(result)
+        showNotification("Calculation complete!", type = "message")
+      },
+      error = function(e) {
+        showNotification(paste("Error:", e$message), type = "error")
       }
-    } else {
-      if (input$kmerType == "Fuzzy-set Method and kmer") {
-        result_identity <- BarcodingR::barcoding.spe.identify2(
-          refseq(),
-          queseq(),
-          kmer = input$kmerValueFuzzy,
-          optimization = input$optimizationKMER
-        )
+    )
 
-        result <- list(
-          model_success = result_identity[["model.success"]],
-          output = result_identity[["output_identified"]]
-        )
-      } else if (input$kmerType == "BP-based Method and kmer") {
-        result_identity <- BarcodingR::bbsik(
-          refseq(),
-          queseq(),
-          kmer = input$kmerValueBP,
-          UseBuiltModel = input$builtModel,
-          lr = input$lrValue,
-          maxit = input$maxitValue
-        )
-
-        result <- list(
-          success_rate = result_identity[["success.rates.ref"]],
-          output = result_identity[["output_identified"]]
-        )
-      }
-    }
-
-    resultIdentity(result)
-    showNotification("Calculation complete!", type = "message")
-    }, error = function(e) {
-      showNotification(paste("Error:", e$message), type = "error")
-    }
-      )
-    
     enable("identifySpecies")
   })
 
@@ -87,10 +89,24 @@ barcoding_server <- function(input, output, session, rv) {
         print("Species identification success rate unavailable when using 'Bayesian' method.")
       }
       rate <- resultIdentity()[[1]]
-      print(rate * 100)
+      rate_res <- rate * 100
+      if (rate_res < 100) {
+        print(paste0("Warning: Model's accuracy in classifying reference samples is only", 
+                     rate_res,
+                     "Check reference ID/labels and verify power of the genetic marker/s (using the barcoding gap tab)."
+                     ))
+      }
+      #print(rate * 100)
     } else {
       rate <- resultIdentity()[[1]]
-      print(rate * 100)
+      rate_res <- rate * 100
+      if (rate_res < 100) {
+        print(paste0("Warning: Model's accuracy in classifying reference samples is only", 
+                     rate_res,
+                     "Check reference ID/labels and verify power of the genetic marker/s (using the barcoding gap tab)."
+        ))
+      }
+      #print(rate * 100)
     }
   })
 
@@ -192,23 +208,25 @@ barcoding_server <- function(input, output, session, rv) {
     req(input$barcodeRef)
     req(input$gapModel)
 
-    ref_Barcode <- alignment_to_dnabin(input$barcodeRef$datapath)
-    refBarcode(ref_Barcode)
+    tryCatch(
+      {
+        ref_Barcode <- alignment_to_dnabin(input$barcodeRef$datapath)
+        refBarcode(ref_Barcode)
 
-    tmp_plot <- tempfile(fileext = ".png")
-    png(tmp_plot, width = 1200, height = 800)
-    gap <- tryCatch(
-      BarcodingR::barcoding.gap(ref_Barcode, dist = input$gapModel),
+        tmp_plot <- tempfile(fileext = ".png")
+        png(tmp_plot, width = 1200, height = 800)
+        gap <- BarcodingR::barcoding.gap(ref_Barcode, dist = input$gapModel)
+
+        dev.off()
+
+        barcodeGap(gap)
+        gapPlotFile(tmp_plot)
+      },
       error = function(e) {
-        message(e$message)
-        NULL
+        showNotification(paste("Error:", e$message), type = "error")
       }
     )
 
-    dev.off()
-
-    barcodeGap(gap)
-    gapPlotFile(tmp_plot)
     enable("gapBarcodes")
   })
 
@@ -263,26 +281,25 @@ barcoding_server <- function(input, output, session, rv) {
     req(input$kmer1)
     req(input$kmer2)
 
-    b1 <- alignment_to_dnabin(input$barcode1$datapath)
-    b2 <- alignment_to_dnabin(input$barcode2$datapath)
-    barcode1RV(b1)
-    barcode2RV(b2)
-
-    # convert to dataframe to download
-    result <- tryCatch(
+    tryCatch(
       {
-        BarcodingR::barcodes.eval(b1,
+        b1 <- alignment_to_dnabin(input$barcode1$datapath)
+        b2 <- alignment_to_dnabin(input$barcode2$datapath)
+        barcode1RV(b1)
+        barcode2RV(b2)
+
+        result <- BarcodingR::barcodes.eval(b1,
           b2,
           kmer1 = as.numeric(input$kmer1),
           kmer2 = as.numeric(input$kmer2)
         )
+
+        barcodeEvalRV(result)
       },
       error = function(e) {
-        message(e$message)
-        NULL
+        showNotification(paste("Error:", e$message), type = "error")
       }
     )
-    barcodeEvalRV(result)
   })
 
   output$evalBarcodesResult <- renderTable(
@@ -311,32 +328,37 @@ barcoding_server <- function(input, output, session, rv) {
     req(input$bootValue1)
     req(input$bootValue2)
 
-    oneSpe <- alignment_to_dnabin(input$oneSpe$datapath)
-    queSpe <- alignment_to_dnabin(input$queSpe$datapath)
-
-    oneSpeRV(oneSpe)
-    queSpeRV(queSpe)
-
-    result <- tryCatch(
+    tryCatch(
       {
-        BarcodingR::TDR2(oneSpe, queSpe, boot = as.numeric(input$bootValue1), boot2 = as.numeric(input$bootValue2))
+        oneSpe <- alignment_to_dnabin(input$oneSpe$datapath)
+        queSpe <- alignment_to_dnabin(input$queSpe$datapath)
+
+        oneSpeRV(oneSpe)
+        queSpeRV(queSpe)
+
+        result <- BarcodingR::TDR2(oneSpe, queSpe, boot = as.numeric(input$bootValue1), boot2 = as.numeric(input$bootValue2))
+        names(result) <- rownames(queSpe)
+
+        tdrRV(result)
       },
       error = function(e) {
-        message(e$message)
-        NULL
+        showNotification(paste("Error:", e$message), type = "error")
       }
     )
 
-    tdrRV(result)
+
     enable("calculateTDR2")
   })
 
-  # issue with results, it prints and not stores
   output$tdrValues <- renderTable(
     {
       req(tdrRV())
-      data.frame(TDR = tdrRV())
+      result <- tdrRV()
+      
+      data.frame(Query = names(result),
+                 TDR = as.numeric(result),
+                 row.names = NULL)
     },
-    rownames = TRUE
+    hover = TRUE
   )
 }

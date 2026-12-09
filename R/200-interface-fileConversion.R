@@ -20,7 +20,7 @@ file_conversion_tab <- function() {
             ),
             conditionalPanel(
               condition = "input.inputType1 == 'vcf1'",
-              fileInput("VCFFile", "Upload VCF File", accept = c(".vcf", ".zip", ".tar")),
+              fileInput("VCFFile", "Upload VCF File", accept = c(".vcf", ".zip", ".tar", ".gz")),
               radioButtons("inputType2_vcf", "Choose final file type",
                 choices = c(
                   "PLINK2 files (.psam/.pvar/.pgen)" = "plink2",
@@ -57,8 +57,8 @@ file_conversion_tab <- function() {
             conditionalPanel(
               condition = "input.inputType1 == 'csv1'",
               p("This feature automatically converts a CSV file to VCF"),
-              fileInput("CSVFile", "Upload File (CSV/Excel file)", accept = c(".csv", "xlsx", "xlsm", "xlsb", "xls")),
-              fileInput("lociMetaFile", "Upload loci/marker information (CSV/Excel file)", accept = c("xlsx", "xlsm", "xlsb", "xls", ".csv"))
+              fileInput("CSVFile", "Upload File (CSV/Excel file)", accept = c(".csv", ".xlsx", ".xlsm", ".xlsb", ".xls")),
+              fileInput("lociMetaFile", "Upload loci/marker information (CSV/Excel file)", accept = c(".csv", ".xlsx", ".xlsm", ".xlsb", ".xls"))
             ),
             actionButton("ConvertFILES", "Convert files", icon = icon("file-csv"))
           ),
@@ -79,16 +79,21 @@ file_conversion_tab <- function() {
             tabPanel(
               title = "Sample Input Format/s",
               h4("For CSV/Excel File to VCF conversion, a separate file on marker information is needed."),
-              h4("Required marker info format:"),
-              DT::dataTableOutput("markerInfoFormat")
+              p("Required marker info format:"),
+              DT::dataTableOutput("markerInfoFormat"),
+              hr(),
+              p(strong("Notes:"), "Missing values will appear as empty cells.")
             ),
             tabPanel(
               title = "Download Sample Files",
-              tags$a("A. Sample VCF", href = "sample_hgdp.vcf", download = "sample_hgdp.vcf"),
+              tags$a("A. Sample VCF", href = "sample.vcf", download = "sample.vcf"),
+              helpText("File consists of 56 ForenSeq aiSNP data from merged 1KGP and HGDP samples."),
               br(),
               tags$a("B. Sample zipped file (VCF files)", href = "vcf_sample_files.zip", download = "vcf_sample_files.zip"),
+              helpText("File consists of 1KGP and HGDP VCF files containing 56 ForenSeq aiSNP data."),
               br(),
               tags$a("C. Sample CSV file (for VCF conversion)", href = "sample.csv", download = "sample.csv"),
+              helpText("File consists of 56 ForenSeq aiSNP data from merged 1KGP and HGDP samples with population labels."),
               br(),
               tags$a("D. Sample marker metadata file (for CSV-VCF conversion)", href = "marker_info.csv", download = "marker_info.csv")
             )
@@ -115,15 +120,15 @@ file_conversion_tab <- function() {
         title = "Add Metadata",
         fluidRow(
           box(
-            fileInput("genotypeFile", "Genotype File or zipped files", accept = c(".vcf", ".bcf", ".gz", ".zip", ".tar")),
+            fileInput("genotypeFile", "Genotype File or zipped files", accept = c(".vcf", ".bcf", ".gz", ".zip", ".tar", ".csv", ".xlsx", ".xlsm", ".xlsb", ".xls")),
             radioButtons("populationType", "Do samples come from a single population?",
               choices = c("Yes" = "single", "No" = "multiplepop")
             ),
             conditionalPanel(
               condition = "input.populationType == 'multiplepop'",
-              fileInput("refMetadata", "Upload file containing the metadata", accept = c(".csv", "xlsx", "xlsm", "xlsb", "xls")),
+              fileInput("refMetadata", "Upload file containing the metadata", accept = c(".csv", ".xlsx", ".xlsm", ".xlsb", ".xls")),
               uiOutput("metaHeader"),
-              helpText("*Accepts CSV or Excel files"),
+              helpText("*Make sure to check the sample column."),
 
               # --- Breakdowns
               radioButtons("breakdownPop", "Calculate population breakdown?",
@@ -147,21 +152,34 @@ file_conversion_tab <- function() {
               h4("Merge select metadata to genotype/sample data"),
               p(strong("Input file/s:")),
               tags$ul(
-                tags$li("Genotype data (.vcf, .vcf.gz, .bcf, or PLINK 1.9 files) or CSV/Excel genotype data. Zipped files are also accepted as long as it consists a single file type."),
-                tags$li("Sample metadata (CSV/Excel file). Select column names to be merged with the genotype data. Ensure sample IDs are the same.")
+                tags$li("Genotype data (.vcf, .vcf.gz, .bcf) or CSV/Excel genotype data.
+                        Zipped files are also accepted but should consist a single file type for merging.
+                        To merge a VCF and CSV/Excel file, convert one file to the other.
+                        "),
+                tags$li("Sample metadata (CSV/Excel file). Metadata file should contain all information on samples if using zipped files.
+                        Select column names to be merged with the genotype data. Ensure sample IDs are the same.")
               ),
               p(strong("Expected output file/s:"), "CSV file of sample with metadata.")
             ),
             tabPanel(
               title = "Sample Input Format/s",
-              h4("To convert to a CSV file with population metadata:"),
-              DT::dataTableOutput("ExampleRefFile")
+              h4("Sample metadata file:"),
+              DT::dataTableOutput("ExampleRefFile"),
+              p("Sample column should match sample IDs in the genotype file."),
+              hr(),
+              p(
+                strong("Notes:"),
+                "Missing values from VCF/BCF files will appear as empty cells while
+                original representation of missing values from CSV/Excel files will be kept."
+              )
             ),
             tabPanel(
               title = "Download Sample Files",
-              tags$a("A. Sample VCF", href = "sample_hgdp.vcf", download = "sample_hgdp.vcf"),
+              tags$a("A. Sample VCF File", href = "sample.vcf", download = "sample.vcf"),
+              helpText("File consists of 56 ForenSeq aiSNP data from merged 1KGP and HGDP samples."),
               br(),
-              tags$a("B. Sample zipped file (VCF files)", href = "vcf_sample_files.zip", download = "vcf_sample_files.zip")
+              tags$a("B. Sample zipped file (VCF files)", href = "vcf_sample_files.zip", download = "vcf_sample_files.zip"),
+              helpText("File consists of 1KGP and HGDP VCF files containing 56 ForenSeq aiSNP data.")
             )
           )
         ),
@@ -208,9 +226,6 @@ file_conversion_tab <- function() {
               accept = c(".zip", ".tar")
             ),
             helpText("*Accepts compressed files containing CSV/XLSX files."),
-#            fileInput("ref_file", "Optional Reference File (CSV or XLSX)",
-#              accept = c(".csv", ".xlsx", ".zip", ".tar")
-#            ),
             actionButton("run_uas2csv", "Run Conversion")
           ),
           tabBox(
@@ -223,7 +238,12 @@ file_conversion_tab <- function() {
             tabPanel(
               title = "Sample Input Format/s",
               h4("Sample input file. All alleles of available SNPs per sample are listed in a long format."),
-              tableOutput("exampleXLSX")
+              tableOutput("exampleXLSX"),
+              hr(),
+              p(
+                strong("Notes:"),
+                "Input files are assumed to contain biallelic markers without dropouts."
+              )
             )
           )
         ),
@@ -250,12 +270,12 @@ file_conversion_tab <- function() {
         fluidRow(
           box(
             width = 6,
-            fileInput("convertFile", "Upload Genotype File", accept = c("xlsx", "xlsm", "xlsb", "xls", ".csv")),
+            fileInput("convertFile", "Upload Genotype File", accept = c(".csv", ".xlsx", ".xlsm", ".xlsb", ".xls")),
             checkboxInput("refProvided", "Reference populations included in the file?", value = TRUE),
             helpText("See 'sample input formats' for guidance. If 'TRUE', assuming population metadata is included."),
             conditionalPanel(
               condition = "input.refProvided == false",
-              fileInput("refFile", "Upload Reference File", accept = c("xlsx", "xlsm", "xlsb", "xls", ".csv"))
+              fileInput("refFile", "Upload Reference File", accept = c(".csv", ".xlsx", ".xlsm", ".xlsb", ".xls"))
             ),
             checkboxInput("targetPop", "Classify a Target Population?", value = FALSE),
             conditionalPanel(
@@ -288,34 +308,33 @@ file_conversion_tab <- function() {
               p(
                 "The input file can be used as input for ",
                 tags$a("training set design",
-                       href = "https://mathgene.usc.es/snipper4/trainingsetdesign.php",
-                       target = "_blank"
+                  href = "https://mathgene.usc.es/snipper4/trainingsetdesign.php",
+                  target = "_blank"
                 ), " and/or AIM classification of ",
                 tags$a("multiple individuals",
-                       href = "https://mathgene.usc.es/snipper4/analysismultipleprofiles.php",
-                       target = "_blank"
+                  href = "https://mathgene.usc.es/snipper4/analysismultipleprofiles.php",
+                  target = "_blank"
                 ), " under SNIPPER v4."
               )
             ),
             tabPanel(
               title = "Sample Input Format/s",
-              h4("Sample Input File"),
-              p("Format if input file does", strong("not"), "contain population metadata:"),
+              h4("Format if input file does", strong("not"), "contain population metadata:"),
               DT::dataTableOutput("exampleTableSnipper1"),
               br(),
-              p("Format if input file", strong("contains"), "population metadata:"),
+              h4("Format if input file", strong("contains"), "population metadata:"),
               DT::dataTableOutput("exampleTableSnipper2"),
               br(),
               h4("Sample reference file"),
-              DT::dataTableOutput("exampleRefSnipper")
+              DT::dataTableOutput("exampleRefSnipper"),
+              hr(),
+              p(strong("Notes:"), "Types of representations recognized as 'missing data' are 'N/A', 'NA', 'N/N', 'NN', './.', '.', and empty cells.
+              Missing data are standardized to 'NN' as recognized by the SNIPPER tool. An 'N' is added if only a single allele is present.")
             ),
             tabPanel(
               title = "Download Sample File",
-              tags$ul(
-                tags$a("A. Sample CSV file", href = "sample.csv", download = "sample.csv"),
-                br(),
-                tags$a("B. Sample zipped file", href = "sample_snipper.csv", download = "sample_snipper.csv")
-              )
+                tags$a("Sample CSV file", href = "sample.csv", download = "sample.csv"),
+                helpText("File consists of 56 ForenSeq aiSNP data from merged 1KGP and HGDP samples with population labels.")
             )
           )
         ),
@@ -342,7 +361,7 @@ file_conversion_tab <- function() {
         fluidRow(
           box(
             width = 6,
-            fileInput("tostrFile", "Upload Genotype file", accept = c("xlsx", "xlsm", "xlsb", "xls", ".csv")),
+            fileInput("tostrFile", "Upload Genotype file", accept = c(".csv", ".xlsx", ".xlsm", ".xlsb", ".xls")),
             helpText("Use the 'Convert files' submodule if using VCF, BCF, or PLINK files. Population data is necessary."),
             radioButtons("systemFile", "Choose the operating system where STRUCTURE v2.3.4 is installed",
               choices = c("Linux" = "Linux", "Windows" = "Windows")
@@ -379,11 +398,15 @@ file_conversion_tab <- function() {
             ),
             tabPanel(
               title = "Sample Input Format/s",
-              DT::dataTableOutput("examplePop_STRUI")
+              DT::dataTableOutput("examplePop_STRUI"),
+              hr(),
+              p(strong("Notes:"), "Types of representations recognized as 'missing data' are 'N/A', 'NA', 'N/N', 'NN', './.', '.', and empty cells.
+              Missing data are standardized to '-9' as recognized by the STRUCTURE tool.")
             ),
             tabPanel(
               title = "Download Sample File",
-              tags$a("Sample file", href = "sample.csv", download = "sample.csv")
+              tags$a("Sample file", href = "sample.csv", download = "sample.csv"),
+              helpText("File consists of 56 ForenSeq aiSNP data from merged 1KGP and HGDP samples with population labels.")
             )
           )
         ),
@@ -411,12 +434,12 @@ file_conversion_tab <- function() {
         fluidRow(
           box(
             width = 6,
-            fileInput("toArleFile", "Upload Genotype file", accept = c("xlsx", "xlsm", "xlsb", "xls", ".csv")),
+            fileInput("toArleFile", "Upload Genotype file", accept = c(".csv", ".xlsx", ".xlsm", ".xlsb", ".xls")),
             helpText("Use the 'Convert files' submodule if using VCF, BCF, or PLINK files. Population data is necessary."),
-            checkboxInput("genotypicData", "Using Genotypic Data? (Untick if haplotypic data)", value = TRUE),
-            checkboxInput("gameticPhase", "Gametic Phase known?", value = FALSE),
-            checkboxInput("recessiveData", "Using co-dominant data?", value = FALSE),
-            textInput("locusSep", "Symbol that separates alleles", value = "/"),
+            checkboxInput("genotypicDataConv", "Using Genotypic Data? (Untick if haplotypic data)", value = TRUE),
+            checkboxInput("gameticPhaseConv", "Gametic Phase known?", value = FALSE),
+            checkboxInput("recessiveDataConv", "Using co-dominant data?", value = FALSE),
+            textInput("locusSepConv", "Symbol that separates alleles", value = "/"),
             # selectInput("dataTypeArlecore", "Type of Data to be Analyzed",
             #            choices = c(
             #               "DNA" = "DNA",
@@ -443,13 +466,15 @@ file_conversion_tab <- function() {
             ),
             tabPanel(
               title = "Sample Input Format/s",
-              DT::dataTableOutput("exampleForArlecore_UI")
+              DT::dataTableOutput("exampleForArlecore_UI"),
+              hr(),
+              p(strong("Notes:"), "Types of representations recognized as 'missing data' are 'N/A', 'NA', 'N/N', 'NN', './.', '.', and empty cells.
+              Missing data are standardized to '?' as recognized by the Arlequin/Arlecore tool.")
             ),
             tabPanel(
               title = "Download Sample Files",
-              tags$ul(
-                tags$a("Sample CSV file", href = "sample.csv", download = "sample.csv")
-              )
+                tags$a("Sample CSV file", href = "sample.csv", download = "sample.csv"),
+                helpText("File consists of 56 ForenSeq aiSNP data from merged 1KGP and HGDP samples with population labels.")
             )
           )
         ),

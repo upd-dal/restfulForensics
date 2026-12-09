@@ -2,25 +2,36 @@
 #'
 #' @returns The file path for PLINK 2.0.
 get_plink2_path <- function() {
-    normalizePath("./plink/plink2.exe")
+  normalizePath("./plink/plink2.exe")
 }
 
 #' Get PLINK1.9 executable path
 #'
 #' @returns The file path for PLINK 1.9.
 get_plink_path <- function() {
-    normalizePath("./plink/plink.exe")
+  normalizePath("./plink/plink.exe")
 }
 
 #' Get Arlecore path
 #'
 #' @returns The file path for the 64-bit arlecore executable
-get_arlecore_path <- "./arlecore64.exe"
+get_arlecore_path <- function() {
+  normalizePath("./arlecore64.exe")
+}
 
 #' Get STRUCTURE path
 #'
-#' @returns The file path for the 64-bit arlecore executable
-get_structure_path <- "./structure.exe"
+#' @returns The file path for the 64-bit structure executable
+get_structure_path <- function() {
+  normalizePath("./structure.exe")
+}
+
+#' Get CLUMPP path
+#'
+#' @returns The file path for the 64-bit structure executable
+get_clumpp_path <- function() {
+  normalizePath("./CLUMPP.exe", mustWork = FALSE)
+}
 
 #' Unpack compressed files
 #'
@@ -35,24 +46,22 @@ unpack_input_file <- function(files, output.dir = ".") {
     archive_ext <- tolower(tools::file_ext(files))
     data_path <- tempfile(pattern = "unpacked_", tmpdir = output.dir)
     dir.create(data_path, recursive = TRUE, showWarnings = FALSE)
-    
-    if (tools::file_ext(files) == "zip") {
+
+    if (archive_ext == "zip") {
       utils::unzip(files,
         files = NULL,
         list = FALSE,
         overwrite = TRUE,
         exdir = data_path
       )
-
-    } else if (tools::file_ext(files) == "tar") {
-      untar(files, 
-            files = NULL, 
-            list = FALSE, 
-            exdir = data_path
-            )
-
+    } else if (archive_ext == "tar") {
+      untar(files,
+        files = NULL,
+        list = FALSE,
+        exdir = data_path
+      )
     } else {
-      stop("Not a zipped file. Accepted are zipped (.zip) and tar (.tar) files")
+      stop("Not a zipped file.")
     }
 
     data_files <- list.files(
@@ -105,7 +114,7 @@ load_vcf_files <- function(vcf, output.dir = ".") {
   } else if (vcf_ext %in% c("tar", "zip")) {
     vcf_zipped <- unpack_input_file(vcf, output.dir = output.dir)
     wb <- vcf_zipped$data_files
-#    wb <- list.files(path = file.path(output.dir), pattern = ".vcf$", full.names = TRUE)
+    #    wb <- list.files(path = file.path(output.dir), pattern = ".vcf$", full.names = TRUE)
     dflist <- lapply(wb, function(x) {
       vcf_obj <- vcfR::read.vcfR(x, verbose = FALSE)
       genotypes <- vcfR::extract.gt(vcf_obj, return.alleles = TRUE)
@@ -140,8 +149,13 @@ read_fasta <- function(zipped, directory) {
   )
 
   data_path <- file.path(directory, "fasta_files")
-  fasta_patterns <- paste("\\.fasta$", "\\.fa$", "\\.fna$", "\\fas$", sep = "|")
+  fasta_patterns <- paste("\\.fasta$", "\\.fa$", "\\.fna$", "\\.fas$", "\\.txt", sep = "|")
   fasta_files <- list.files(path = data_path, pattern = fasta_patterns, full.names = TRUE)
+
+  if (length(fasta_files) == 0) {
+    stop("No fasta files found in the zipped folder.")
+  }
+
   dna_sequences <- Biostrings::readDNAStringSet(fasta_files)
 
   return(dna_sequences)

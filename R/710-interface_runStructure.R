@@ -4,7 +4,7 @@ structure_runs <- function() {
     tabName = "StructureRun",
     fluidRow(
       box(
-        fileInput("structureFile", "Upload File", accept = c(".csv", "xlsx", "xlsm", "xlsb", "xls")),
+        fileInput("structureFile", "Upload File", accept = c(".csv", ".xlsx", ".xlsm", ".xlsb", ".xls")),
         helpText("Input file should be similar to the output of the 'Convert to CSV' tab under 'File Conversion'"),
         numericInput("kMin", "Min K", value = 2, min = 1),
         numericInput("kMax", "Max K", value = 5, min = 1),
@@ -16,8 +16,8 @@ structure_runs <- function() {
         conditionalPanel(
           condition = "input.advancedStructure == true",
           checkboxInput("freqScore", "Use 'Correlated Frequencies' Model", value = FALSE),
-          #checkboxInput("popAlpha", "Infer separate alpha per population", value = TRUE),
-          checkboxInput("noadmix", "Use 'No Admixture' Model", value = TRUE),
+          # checkboxInput("popAlpha", "Infer separate alpha per population", value = TRUE),
+          checkboxInput("noadmix", "Use 'No Admixture' Model", value = FALSE),
           conditionalPanel(
             condition = "input.noadmix == false",
             checkboxInput("inferAlpha", "Infer the value of model parameters", value = TRUE),
@@ -36,6 +36,19 @@ structure_runs <- function() {
           title = "Instructions",
           h4("Run population structure analysis using STRUCTURE v2.3.4"),
           p(strong("Input file:"), "CSV or Excel file"),
+          p(
+            strong("Parameters:"),
+            tags$ul(
+              tags$li("K range: minimum and maximum number of clusters/populations"),
+              tags$li("Number of replicates per value of K (replicates per K)"),
+              tags$li("Burnin is the number of iterations for the MCMC burnin"),
+              tags$li("MCMC replicates after the burnin"),
+              tags$li("(optional) Indicate if to assume a 'No Admixture' model where each individual is assumed to come from one cluster.
+                      Default is to use the 'Admixture' model."),
+              tags$li("(optional) Indicate if frequencies are correlated"),
+              tags$li("(optional) Alpha can be inferred if using the 'Admixture' model.")
+            )
+          ),
           p(strong("Expected output file:"), "Zipped qmatrices and individual files"),
           hr(),
           p(
@@ -54,12 +67,16 @@ structure_runs <- function() {
         ),
         tabPanel(
           title = "Sample Input File/s",
-          DT::dataTableOutput("examplePop_STR2UI")
+          DT::dataTableOutput("examplePop_STR2UI"),
+          hr(),
+          p(strong("Notes:"), "Types of representations recognized as 'missing data' are 'N/A', 'NA', 'N/N', 'NN', './.', '.', and empty cells.
+              Missing data are standardized to '-9' as recognized by the STRUCTURE tool.")
         ),
         tabPanel(
           title = "Download Sample File",
           tags$ul(
-            tags$a("Sample CSV file", href = "sample.csv", download = "sample.csv")
+            tags$a("Sample CSV file", href = "sample.csv", download = "sample.csv"),
+            helpText("File consists of 56 ForenSeq aiSNP data from merged 1KGP and HGDP samples with population labels.")
           )
         )
       )

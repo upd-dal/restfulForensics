@@ -4,15 +4,15 @@ exploratory_tab <- function() {
     tabName = "PCAtab",
     fluidRow(
       box(
-        fileInput("pcaFile", "Upload Genotype File", accept = c(".csv", ".txt", "xlsx", "xlsm", "xlsb", "xls")),
+        fileInput("pcaFile", "Upload Genotype File", accept = c(".csv", ".xlsx", ".xlsm", ".xlsb", ".xls")),
         checkboxInput("useDefaultColors", "Use Default Colors and Labels", TRUE),
+        checkboxInput("useCentroidLabels", "Add Population Labels (centroid)", TRUE),
         conditionalPanel(
           condition = "!input.useDefaultColors",
-          fileInput("pcaStyleFile", "Customize population colors and shapes.", accept = c(".csv", "xlsx", "xlsm", "xlsb", "xls", ".txt")),
+          fileInput("pcaStyleFile", "Customize population colors and shapes.", accept = c(".csv", ".xlsx", ".xlsm", ".xlsb", ".xls", ".txt")),
           helpText("Columns should contain: [1] Population name, [2] Color (name or hex code), [3] Shapes"),
           p("The order of the colors would match the order of PCA labels")
         ),
-        br(),
         numericInput("pcX", "PC Axis X", value = 1, min = 1),
         numericInput("pcY", "PC Axis Y", value = 2, min = 1),
         uiOutput("selectedPopulation"),
@@ -24,15 +24,16 @@ exploratory_tab <- function() {
           title = "Instructions",
           h4("Run principal component analysis using the ade4 (Dray and Dufour, 2007) package in R"),
           p(strong("Input file:"), "CSV or Excel file and color labels (optional)"),
-          p(strong("Optional additional input file/s:"),
-            "If using custom visualizations, upload a file (CSV/Excel) with columns containing 
+          p(
+            strong("Optional additional input file/s:"),
+            "If using custom visualizations, upload a file (CSV/Excel) with columns containing
             [1] Unique population name/s that matches the input file,
             [2] Color for a given population (name or hex code), and
             [3] Desired point", tags$a("shapes",
-                href = "https://ggplot2.tidyverse.org/reference/scale_shape.html",
-                target = "_blank"
-              ), "for a given population"
-            ),
+              href = "https://ggplot2.tidyverse.org/reference/scale_shape.html",
+              target = "_blank"
+            ), "for a given population"
+          ),
           p(strong("Expected output file:"), "PNG plots"),
           br(),
           p(strong("Note (if analyzing many populations):")),
@@ -44,12 +45,16 @@ exploratory_tab <- function() {
         tabPanel(
           title = "Sample Input Format/s",
           h4("Example Input Format"),
-          tableOutput("examplePCA")
+          tableOutput("examplePCA"),
+          hr(),
+          p(strong("Notes:"), "Types of representations recognized as 'missing data' are 'N/A', 'NA', 'N/N', 'NN', './.', '.', and empty cells.
+              Missing data are standardized to 'N'.")
         ),
         tabPanel(
           title = "Download sample files",
           tags$ul(
-            tags$a("Sample file", href = "sample.csv", download = "sample.csv")
+            tags$a("Sample file", href = "sample.csv", download = "sample.csv"),
+            helpText("File consists of 56 ForenSeq aiSNP data from merged 1KGP and HGDP samples with population labels.")
           )
         )
       )
@@ -61,8 +66,9 @@ exploratory_tab <- function() {
         tabPanel(
           title = "Plots",
           uiOutput("downloadPCAPlot_UI"),
-          div(style = "height: 70vh; overflow-y: auto;", 
-              plotly::plotlyOutput("pcaPlot", height = "100%") 
+          div(
+            style = "height: 70vh; overflow-y: auto;",
+            plotly::plotlyOutput("pcaPlot", height = "100%")
           )
         ),
         tabPanel(

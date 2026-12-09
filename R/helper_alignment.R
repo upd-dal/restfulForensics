@@ -45,11 +45,10 @@ calc_msa <- function(files, algorithm) {
   return(list(
     alignment = aligned_sequences,
     scores = alignment_scores,
-    adjusted = adjusted,
-    staggered = staggered
+    adjusted = Biostrings::DNAMultipleAlignment(adjusted),
+    staggered = Biostrings::DNAMultipleAlignment(staggered)
   ))
 }
-
 
 #' Build phylogenetic tree using NJ method
 #'
@@ -59,17 +58,27 @@ calc_msa <- function(files, algorithm) {
 #' @param model The substitution model.
 #'
 #' @returns A phylogenetic tree plot.
-build_nj_tree <- function(alignment, outgroup = NULL, seed = 123, model = model) {
+build_nj_tree <- function(alignment,
+                          outgroup = NULL,
+                          seed = 123,
+                          model = model,
+                          pairwise = FALSE) {
   bins <- ape::as.DNAbin(alignment)
-  distance <- ape::dist.dna(bins, model = model)
-  nj_tree <- ape::nj(distance)
+  distance <- ape::dist.dna(bins, model = model, pairwise.deletion = pairwise)
+  nj_tree <- ape::njs(distance)
 
   if (!is.null(outgroup) && outgroup %in% nj_tree$tip.label) {
     nj_tree <- ape::root(nj_tree, outgroup = outgroup)
   }
 
   nj_tree <- ape::ladderize(nj_tree)
-  num_sites <- ncol(bins)
+  num_sites <- if (!is.null(dim(bins))) {
+    ncol(bins)
+  } else {
+    length(bins[[1]])
+  }
+
+
   if (num_sites < 10) {
     warning("Alignment has fewer than 10 sites. Skipping bootstrap.")
     tree_plot <- ggtree(nj_tree, branch.length = "none") +
@@ -83,7 +92,7 @@ build_nj_tree <- function(alignment, outgroup = NULL, seed = 123, model = model)
   set.seed(seed)
   boots <- ape::boot.phylo(nj_tree, bins,
     FUN = function(x) {
-      tree <- ape::nj(ape::dist.dna(x, model = model))
+      tree <- ape::njs(ape::dist.dna(x, model = model, pairwise.deletion = TRUE))
 
       if (!is.null(outgroup) && outgroup %in% tree$tip.label) {
         tree <- ape::root(tree, outgroup = outgroup)
@@ -111,9 +120,13 @@ build_nj_tree <- function(alignment, outgroup = NULL, seed = 123, model = model)
 #' @inheritParams build_nj_tree
 #'
 #' @returns A phylogenetic tree plot.
-build_upgma_tree <- function(alignment, outgroup = NULL, seed = 123, model = model) {
+build_upgma_tree <- function(alignment,
+                             outgroup = NULL,
+                             seed = 123,
+                             model = model,
+                             pairwise = FALSE) {
   bins <- ape::as.DNAbin(alignment)
-  distance <- ape::dist.dna(bins, model = model)
+  distance <- ape::dist.dna(bins, model = model, pairwise.deletion = pairwise)
   upgma_tree <- phangorn::upgma(distance)
 
   if (!is.null(outgroup) && outgroup %in% upgma_tree$tip.label) {
@@ -121,7 +134,11 @@ build_upgma_tree <- function(alignment, outgroup = NULL, seed = 123, model = mod
   }
 
   upgma_tree <- ape::ladderize(upgma_tree)
-  num_sites <- ncol(bins)
+  num_sites <- if (!is.null(dim(bins))) {
+    ncol(bins)
+  } else {
+    length(bins[[1]])
+  }
   if (num_sites < 10) {
     warning("Alignment has fewer than 10 sites. Skipping bootstrap.")
 
@@ -136,7 +153,7 @@ build_upgma_tree <- function(alignment, outgroup = NULL, seed = 123, model = mod
   set.seed(seed)
   boots <- ape::boot.phylo(upgma_tree, bins,
     FUN = function(x) {
-      tree <- phangorn::upgma(ape::dist.dna(x, model = model))
+      tree <- phangorn::upgma(ape::dist.dna(x, model = model, pairwise.deletion = TRUE))
 
       if (!is.null(outgroup) && outgroup %in% tree$tip.label) {
         tree <- ape::root(tree, outgroup = outgroup)

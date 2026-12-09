@@ -72,26 +72,41 @@
                      <a href="#" onclick="showPage('popstructure'); return false;">6 Population Structure Analysis</a>
                      <ul>
                          <li><a href="#" onclick="showSection('popstructure', 'runstructure'); return false;">6.1 Run STRUCTURE v2.3.4</a></li>
-                        <li><a href="#" onclick="showSection('popstructure', 'plotstructure'); return false;">6.2 Plot STRUCTURE results</a></li>
+                        <li><a href="#" onclick="showSection('popstructure', 'plotstructure'); return false;">6.2 Plot Structure results</a>
+                           <ul>
+                           <li><a href="#" onclick="showSection('popstructure', 'evannoplot'); return false;">6.2.1 Plot Evanno</a></li>
+                           <li><a href="#" onclick="showSection('popstructure', 'plotstructurefiles'); return false;">6.2.2 Plot Results</a></li>
+                           </ul>
+                        </li>
                      </ul>
                   </li>
                   <!-- Forensic Parameters module -->
                   <li><a href="#" onclick="showPage('forensicparams'); return false;">7 Forensic Parameters</a></li>
                   <!-- Forensic Inferencec module -->
-                  <li><a href="#" onclick="showPage('forensicinference'); return false;">8 Forensic DNA Inference</a></li>
+                  <li><a href="#" onclick="showPage('forensicinference'); return false;">8 Forensic DNA Inference</a>
+                        <ul>
+                           <li><a href="#" onclick="showSection('forensicinference', 'looclassification'); return false;">8.1 Leave-one-out</a></li>
+                           <li><a href="#" onclick="showSection('forensicinference', 'cvclassification'); return false;">8.2 Standard K-fold</a></li>
+                        </ul>
+                  </li>
                   <!-- DNA Barcoding module -->
                   <li>
                      <a href="#" onclick="showPage('dnabarcoding'); return false;">9 DNA Barcoding</a>
                      <ul>
-                         <li><a href="#" onclick="showSection('dnabarcoding', 'msa'); return false;">9.1 Multiple Sequence Alignment</a></li>
+                         <li><a href="#" onclick="showSection('dnabarcoding', 'msa'); return false;">9.1 Multiple Sequence Alignment</a>
+                           <ul>
+                              <li><a href="#" onclick="showSection('dnabarcoding', 'performAlignment'); return false;">9.1.1 Multiple Sequence Alignment</a></li>
+                              <li><a href="#" onclick="showSection('dnabarcoding', 'performTrimming'); return false;">9.1.2 Trim Sequences</a></li>
+                           </ul>
+                         </li>
                         <li><a href="#" onclick="showSection('dnabarcoding', 'phylogenetictree'); return false;">9.2 Phylogenetic Tree Analysis</a></li>
                         <li><a href="#" onclick="showSection('dnabarcoding', 'barcoding'); return false;">9.3 Barcoding</a>
                         <ul>
-                           <li><a href="#speciesidentification">9.3.1 Species Identification</a></li>
-                           <li><a href="#optimizekmer">9.3.2 Optimize kmer values</a></li>
-                           <li><a href="#barcodinggap">9.3.3 Calculate Barcoding Gap</a></li>
-                           <li><a href="#evaluatebarcodes">9.3.4 Evaluate Barcodes</a></li>
-                           <li><a href="#calcspeciesmembership">9.3.5 Calculate Species Membership Value</a></li>
+                           <li><a href="#" onclick="showSection('dnabarcoding', 'speciesidentification'); return false;">9.3.1 Species Identification</a></li>
+                           <li><a href="#" onclick="showSection('dnabarcoding', 'optimizekmer'); return false;">9.3.2 Optimize kmer values</a></li>
+                           <li><a href="#" onclick="showSection('dnabarcoding', 'barcodinggap'); return false;">9.3.3 Calculate Barcoding Gap</a></li>
+                           <li><a href="#" onclick="showSection('dnabarcoding', 'evaluatebarcodes'); return false;">9.3.4 Evaluate Barcodes</a></li>
+                           <li><a href="#" onclick="showSection('dnabarcoding', 'calcspeciesmembership'); return false;">9.3.5 Calculate Species Membership Value</a></li>
                         </ul>
                         </li>
                      </ul>
@@ -117,14 +132,32 @@
          
          <section id="introduction" class="page active">
             <h1 class="section-title">I Introduction</h1>
-            <p><b>restful forensics</b> is an open-source Windows-based platform for 
-            forensic genetics research workflow and method validation. This tool 
+            <p><b>restful forensics (Reproducible and Efficient Sequence Toolkit)</b> 
+            is an open-source Windows-based platform for 
+            forensic genetics research workflow and method development. This tool 
             is built as a Shiny app in R and incorporates commonly used packages, 
             functions, and software for genetic data preparation, pre-processing, 
             and exploratory data analysis.</p>
             <br>
+            <p>
+               It is a toolkit dedicated for the forensic analysis of single nucleotide 
+               polymorphisms (SNPs) and DNA barcodes. It compiles reference population 
+               datasets extracted from publicly available databases for direct evaluation 
+               of forensic marker panels. It allows the user to analyze their dataset with 
+               compiled reference datasets, perform exploratory data analysis (i.e., principal 
+               component analysis), and calculate population summary statistics and forensic parameters. 
+               This version also contains modules for population structure analysis (i.e., STRUCTURE), 
+               forensic DNA inference/classification using ancestry- or phenotype-informative SNPs, and 
+               DNA barcoding (i.e., multiple sequence alignment).
+            </p>
+            <br>
             <p>restful forensics is developed at the Natural Sciences Research Institute, 
             University of the Philippines Diliman, Quezon City.</p>
+            <br>
+            <p><em>
+               This toolkit supports research and method development, but it is not a substitute 
+               for a laboratory internal validation which is a requirement before casework use.
+            </em></p>
             
             <div class="page-navigation">
                <span></span>
@@ -144,6 +177,7 @@
                      (should be compatible with R versions above 4.5.0)</p></li>
                   <li><p>Integrated Development Environment such as  
                   <a href="https://docs.posit.co/ide/user/#rstudio-ide-oss-downloads">RStudio</a></p></li>
+                  <p><b>For complete functionalities, to be placed in the root folder:</b></p>
                   <li><p><a href="https://web.stanford.edu/group/pritchardlab/structure_software/release_versions/v2.3.4/html/structure.html">
                      STRUCTURE v2.3.4 (Windows without front end)</a></p></li>
                   <li><p><a href="https://cmpg.unibe.ch/software/arlequin35/Arl35Downloads.html">
@@ -184,17 +218,24 @@
                      <li>Ensure that Git is installed in your system. Check by performing <code>git --version</code>.</li>
                      <li>Open the R terminal (beside the Console) and run: <code>git clone https://github.com/upd-dal/restfulForensics</code></li>
                   </ul>
-                  
+                  <br>
                   <p>2. Launch the application</p>
                   <ul>
-                     <li><p>Change directory in R to where the repository was copied.</p></li>
-                     <li><p>Launch the application by copying and pasting the following commands to the console:
-                     <pre><code>
-                     source("install.R")
-                     shiny::runApp()
-                     </code></pre>
+                     <li>Either launch the RStudio Project File (restfulForensics.Rproj) from within the restfulForensics folder 
+                     or open RStudio/R and change directory to where the repository was copied:
+                     <code>setwd(“path/to/the/copied/repository/restfulForensics”)</code>.</li>
+                     <li><p>(Suggested for complete functionality) Save the executable files (*.exe) of the following
+                     under the <code>./restfulForensics</code> directory: 
+                     <a href="https://web.stanford.edu/group/pritchardlab/structure_software/release_versions/v2.3.4/html/structure.html">structure.exe</a>
+                     <a href="https://cmpg.unibe.ch/software/arlequin35/Arl35Downloads.html">arlecore64.exe</a>
+                     <a href="https://rosenberglab.stanford.edu/clumpp.html">CLUMPP.exe</a>
                      </p></li>
+                     <li>Automatically install the R dependencies by typing the following into the R console:
+                     <code>source("install.R")</code>.</li>
+                     <li>Launch the application by copying and pasting the following to the R console:
+                     <code>shiny::runApp()</code>.</li>
                   </ul>
+                  
            </section>
            
             <div class="page-navigation">
@@ -240,7 +281,7 @@
                   <tr>
                      <td>Add Metadata</td>
                      <td>Merge genotype data with metadata based on shared keywords (sample IDs)</td>
-                     <td>VCF, BCF, PLINK, CSV file (or zipped files)</td>
+                     <td>VCF, BCF, CSV file (or zipped files)</td>
                      <td>CSV files</td>
                      <td></td>
                   </tr>
@@ -378,9 +419,9 @@
                   </tr>
                   
                   <tr>
-                     <td>Concordance Analysis</td>
-                     <td>Check concordance of calls between datasets with overlapping samples</td>
-                     <td>CSV/Excel file</td>
+                     <td>Arlecore</td>
+                     <td>Calculate common population statistics using Arlecore, the terminal-based version of Arlequin</td>
+                     <td>CSV/Excel file or .arp file</td>
                      <td>Excel (.xlsx) and PNG files</td>
                      <td>Arlecore v3.5.2</td>
                   </tr>
@@ -409,9 +450,17 @@
                   </tr>
                   
                   <tr>
-                     <td>Plot STRUCTURE results</td>
+                     <td>Plot STRUCTURE results: Find Best K using Evanno</td>
+                     <td>Run Evanno Method on STRUCTURE Results to identify best K for plotting.</td>
+                     <td>Zipped STRUCTURE Results</td>
+                     <td>Metrics (.csv) and PNG plots</td>
+                     <td>strataG</td>
+                  </tr>
+                  
+                  <tr>
+                     <td>Plot STRUCTURE results: Run CLUMPP</td>
                      <td>Visualize STRUCTURE results</td>
-                     <td>CSV/Excel file</td>
+                     <td>Zipped STRUCTURE Results</td>
                      <td>Structure plot (.png and .pdf)</td>
                      <td>CLUMPP and strataG</td>
                   </tr>
@@ -432,10 +481,18 @@
                   
                   <tbody>
                   <tr>
-                     <td>Forensic Parameters</td>
+                     <td>Population Database</td>
                      <td>Calculate forensic parameters specific for individual identity SNPs</td>
                      <td>CSV/Excel file</td>
                      <td>Excel (.xlsx) file</td>
+                     <td></td>
+                  </tr>
+                  
+                  <tr>
+                     <td>Calculate RMP for a Profile</td>
+                     <td>Calculate the RMP of a profile using frequencies derived under HWE assumptions.</td>
+                     <td>CSV/Excel/Text file</td>
+                     <td>CSV file</td>
                      <td></td>
                   </tr>
                   </tbody>
@@ -455,8 +512,16 @@
                   
                   <tbody>
                   <tr>
-                     <td>Forensic DNA Inference</td>
-                     <td>Perform Naïve Bayes classification to evaluate classification performance of markers</td>
+                     <td>Leave-one-out</td>
+                     <td>Perform leave-one-out cross-validation using Naïve Bayes method to evaluate classification performance of markers</td>
+                     <td>CSV/Excel file</td>
+                     <td>Excel (.xlsx) file</td>
+                     <td>caret v7.0.1 and e1071 v1.7.17</td>
+                  </tr>
+                  
+                  <tr>
+                     <td>Standard K-fold</td>
+                     <td>Perform standard k-fold cross-validation using Naïve Bayes method to evaluate classification performance of markers</td>
                      <td>CSV/Excel file</td>
                      <td>Excel (.xlsx) file</td>
                      <td>caret v7.0.1 and e1071 v1.7.17</td>
@@ -479,8 +544,8 @@
                   <tbody>
                   <tr>
                      <td>Multiple Sequence Alignment</td>
-                     <td>Perform multiple sequence alignment using select methods</td>
-                     <td>Zipped FASTA files</td>
+                     <td>Perform multiple sequence alignment using select methods and trim MSA</td>
+                     <td>Zipped FASTA files for alignment and fasta files for trimming</td>
                      <td>PDF and FASTA file of alignment</td>
                      <td>msa v1.44.1 and DECIPER v3.8.1</td>
                   </tr>
@@ -539,9 +604,12 @@
                   </ul>
                   </p> 
                   <p><strong>Expected output file</strong>: VCF or PLINK-associated files.</p>
+                  <br>
             <p>The <a href="https://besjournals.onlinelibrary.wiley.com/doi/10.1111/2041-210x.70204">tidypopgen</a> R package
                   is used for the CSV/Excel to VCF conversion while <a href="https://pubmed.ncbi.nlm.nih.gov/25722852/">PLINK 2.0</a> 
                   is used for the rest.</p>
+                  <br>
+                  <p><b>Notes:</b> Missing values will appear as empty cells.</p>
          </section>
          
          <section id="addmeta" class="section">
@@ -572,6 +640,9 @@
             </p>
             <p>For missing samples, double check if the sample IDs are the same for the 
             genotype file and the metadata file.</p>
+            <br>
+            <p><b>Notes:</b> Missing values from VCF/BCF files will appear as empty cells while original 
+            representation of missing values from CSV/Excel files will be kept.</p>
          </section>
          
          <section id="widensnp" class="section">
@@ -584,6 +655,8 @@
             </p>
             <p><strong>Input file</strong>: Compressed file (.zip/.tar)</p>
             <p><strong>Expected output file</strong>: Single CSV file</p>
+            <br>
+            <p><b>Notes:</b> Input files are assumed to contain biallelic markers without dropouts.</p>
          </section>
          
          <section id="tosnipper" class="section">
@@ -605,7 +678,10 @@
             </p>
             <p><strong>Expected output file</strong>: Excel (.xlsx) file compatible with 
             SNIPPER v4 for ancestry-based individual classification</p>
-            
+            <br>
+            <p><b>Notes:</b> Types of representations recognized as 'missing data' are 
+            'N/A', 'NA', 'N/N', 'NN', './.', '.', and empty cells. Missing data are standardized to 
+            'NN' as recognized by the SNIPPER tool. An 'N' is added if only a single allele is present.</p>
          </section>
          
          <section id="tostructure" class="section">
@@ -629,6 +705,10 @@
                There is also a dedicated module within restful forensics that <a href="#" onclick="showSection('popstructure', 'runstructure'); return false;">runs STRUCTURE</a>
                 automatically using the CSV/Excel file containing genotype and population data directly. 
             </p>
+            <br>
+            <p><b>Notes:</b> Types of representations recognized as 'missing data' are 
+            'N/A', 'NA', 'N/N', 'NN', './.', '.', and empty cells. Missing data are standardized to 
+            '-9' as recognized by the STRUCTURE tool.</p>
          </section>
          
          <section id="toarlequin" class="section">
@@ -652,8 +732,13 @@
             <p><strong>Expected output file</strong>: Arlequin (.arp) file</p>
             <p>
                There is a dedicated module within restful forensics that runs the terminal version of Arlequin, 
-               <a href="#" onclick="showSection('popsummarystat', 'arlecore'); return false;">Arlecore</a> and uses the standard CSV/Excel file with genotype and population data.
+               <a href="#" onclick="showSection('popsummarystat', 'arlecore'); return false;">Arlecore</a> 
+               and uses the standard CSV/Excel file with genotype and population data.
             </p>
+            <br>
+            <p><b>Notes:</b> Types of representations recognized as 'missing data' are 
+            'N/A', 'NA', 'N/N', 'NN', './.', '.', and empty cells. Missing data are standardized to 
+            '?' as recognized by the Arlequin/Arlecore tool.</p>
          </section>   
             
             <div class="page-navigation">
@@ -711,6 +796,9 @@
                   <li><p>Concordance plot (.png file)</p></li>
                </ul>
                </p>
+            <br>
+            <p><b>Notes:</b> Types of representations recognized as 'missing data' are 
+            'N/A', 'NA', 'N/N', 'NN', './.', '.', and empty cells. Missing data are standardized to 'N'.</p>
             </section>
             
             <div class="page-navigation">
@@ -740,7 +828,7 @@
             <ul>
                <li><p>'--mind' to filter individuals based on their missing genotype rate</p></li>
                <li><p>'--geno' to filter variants based on their missing genotype rate</p></li>
-               <li><p>'--qual-threshold' to exclude variants below the quality score threshold</p></li>
+              <!--  <li><p>'--qual-threshold' to exclude variants below the quality score threshold</p></li>  -->
                <li><p>'--hwe' to exclude variants deviating from the hwe threshold</p></li>
                <li><p>'--indep-pairwise' to prune variants in approx. linkage equilibrium</p></li>
                <li><p>'--king-cutoff' to exclude a member of a pair with a certain level of inferred relationship</p></li>
@@ -784,6 +872,10 @@
             </p>
             <p><strong>Expected outputs</strong>: PCA plots (.png file)</p>
             
+            <br>
+            <p><b>Notes:</b> Types of representations recognized as 'missing data' are 
+            'N/A', 'NA', 'N/N', 'NN', './.', '.', and empty cells. Missing data are standardized to 'N'.</p>
+            
             <div class="page-navigation">
                <a href="#" onclick="showPage('filtering'); return false;">← Previous</a>
                <a href="#" onclick="showPage('popsummarystat'); return false;">Next →</a>
@@ -810,6 +902,9 @@
                   <li><p>PNG plots (heterozygosity and FST plots)</p></li>
                </ul>
                </p>
+            <br>
+            <p><b>Notes:</b> Types of representations recognized as 'missing data' are 
+            'N/A', 'NA', 'N/N', 'NN', './.', '.', and empty cells. Missing data are standardized to 'N'.</p>
             </section>
             
             <section id="arlecore" class="section">
@@ -836,6 +931,9 @@
                sumExpectedHeterozygosity.R, sumNumAllelesFunction.R, and sumThetaHFunction.R. 
                The mentioned scripts can be found within the R folder as helper functions.
                </p>
+            <br>
+            <p><b>Notes:</b> Types of representations recognized as 'missing data' are 
+            'N/A', 'NA', 'N/N', 'NN', './.', '.', and empty cells. Missing data are standardized to 'N'.</p>
             </section>
             
             <div class="page-navigation">
@@ -878,11 +976,33 @@
                   restful forensics also integrates the CLUMPP program under the 
                   <a href="#plotstructure">Plot Structure tab</a>.
                </p>
+            <br>
+            <p><b>Notes:</b> Types of representations recognized as 'missing data' are 
+            'N/A', 'NA', 'N/N', 'NN', './.', '.', and empty cells. Missing data are standardized to '-9' as recognized by the STRUCTURE tool.</p>
             </section>
             
             <section id="plotstructure" class="section">
                <h3 class="section-title">6.2 Plot STRUCTURE results</h3>
-               <p>This submodule directly accepts the structure result files as an uploaded zipped file or 
+
+               <section id="evannoplot" class="section">
+                  <h4 class="section-title">6.2.1 Plot Evanno</h4>
+                  <p>This submodule directly accepts the structure result files as an uploaded zipped file or 
+               use the results from the
+               <a href="#runstructure">Run Structure tab</a> for plotting using the CLUMPP program.
+               </p>
+               <p><strong>Input file</strong>: Zipped file containing structure results or use generated 
+               output from Run Structure tab</p>
+               <p><strong>Expected output</strong>: Metrics (.csv) and PNG plots</p>
+               <p>
+                  The Evanno method <a href="https://onlinelibrary.wiley.com/doi/10.1111/j.1365-294X.2005.02553.x">(Evanno et al. 2005)</a>
+                  is an ad hoc statistic to find the uppermost level of structure in a dataset.
+                  The best K can be used for plotting using CLUMPP.
+               </p>
+               </section>
+               
+               <section id="plotstructurefiles" class="section">
+                  <h4 class="section-title">6.2.2 Plot Results</h4>
+                  <p>This submodule directly accepts the structure result files as an uploaded zipped file or 
                use the results from the
                <a href="#runstructure">Run Structure tab</a> for plotting using the CLUMPP program.
                </p>
@@ -903,6 +1023,8 @@
                <p><strong>Required Download: </strong><a href="https://rosenberglab.stanford.edu/clumpp.html">CLUMPP</a> executable.
                Download the Windows version and copy the executable to the root/folder of restful forensics.</p>
                <p>
+               </section>
+               
             </section>
             
             <div class="page-navigation">
@@ -929,11 +1051,10 @@
             (eg. rs101.A) while the succeeding columns are the frequencies per population.</p>
             <p><strong>Parameters/Options</strong>: 
             <ul>
-               <li><p>Use 5/2n rule in the calculation of genotype frequencies</p></li>
                <li><p>Upload an individual's marker profile for identification</p></li>
             </ul>
             </p>
-            <p><strong>Expected output</strong>: Tabled results in an excel (.xlsx) file. The information
+            <p><strong>Expected output</strong>: Tabled results in an excel file. The information
             per sheet is as follows:
             <ul>
                <li><p>Overall results with all markers and populations</p></li>
@@ -942,6 +1063,9 @@
                <li><p>Individual sheets containing the genotype frequencies per population</p></li>
             </ul>
             </p>
+            <br>
+            <p><b>Notes:</b> Types of representations recognized as 'missing data' are 
+            'N/A', 'NA', 'N/N', 'NN', './.', '.', and empty cells. Missing data are standardized to 'N'.</p>
             <br>
             <p style="background-color: lightblue;">restful forensics calculates these parameters 
             for SNPs, but there are multiple tools and software specific for STR data.</p>
@@ -958,12 +1082,12 @@
             </p>
             <p>This calculation returns the genotype frequencies for each marker per population</p>
             <br>
-            <h4 class="section-title">Random Match Probability</h4>
+            <h4 class="section-title">Probability of Matching</h4>
             <p>
-               The random match probability (RMP), also known as matching probability or probability of match, 
+               The Probability of Matching (PM), also known as matching probability or random matching probability, 
                estimates the probability of observing two identical genotypes in a population. 
                It is calculated by adding the squared frequencies per loci:
-               $$RMP=\sum_{i}^n(P_{i})^2$$ or in plainer terms: $RMP=p^2 + 2pq + q^2$ for each loci.
+               $$PM=\sum_{i}^n(P_{i})^2$$ or in plainer terms: $PM=p^2 + 2pq + q^2$ for each loci.
             </p>
             <br>
             <h4 class="section-title">Power of Discrimination</h4>
@@ -1005,6 +1129,21 @@
                $$ TPI=\frac{1}{2H}$$
                where $H$ is the proportion of homozygous individuals, $H=p^2+q^2$.
             </p>
+            <br>
+            <h4 class="section-title">Random Match Probability Given a Profile</h4>
+            <p>
+               The match probability (PM) per locus, calculated to evaluate the panels' match probability,
+               is computed directly from the observed genotype frequencies in the population database. </p>
+               
+            <p>
+               The RMP of a profile with theta is calculated based on the NRC Recommendation
+               using the Hardy-Weinberg with a theta correction for subpopulation structure (NRC II
+               recommendation 4.2).
+               
+                $$ P(AA)=\frac{[2&theta;+(1-&theta;)p][3&theta;+(1-&theta;)p]}{[(1+&theta;)(1+2&theta;)]}$$
+                $$ P(AB)=\frac{2[&theta;+(1-&theta;)p][&theta;+(1-&theta;)q]}{[(1+&theta;)(1+2&theta;)]}$$
+                $$ P(BB)=\frac{[2&theta;+(1-&theta;)q][3&theta;+(1-&theta;)q]}{[(1+&theta;)(1+2&theta;)]}$$
+            </p>
             
             <div class="page-navigation">
                <a href="#" onclick="showPage('popstructure'); return false;">← Previous</a>
@@ -1014,22 +1153,59 @@
          
          <section id="forensicinference" class="page">
             <h2 class="section-title">8 Forensic DNA Inference</h2>
-            <p>
-               This module performs a NaÏve Bayes classification and leave-one-out cross-validation of individuals
-               with SNP data (ancestry or phenotype-informative) using the 
-               <a href="https://CRAN.R-project.org/package=e1071">e1071</a> and 
-               <a href="https://CRAN.R-project.org/package=caret">caret</a> R packages. It can be used for rapid
-               assessment of marker sets and training datasets. However, for a more comprehensive forensic DNA 
-               inference of an individual, it is recommended to use this submodule in conjunction with 
-               <a href="#exploratory">PCA</a>, <a href="#runstructure">STRUCTURE</a>, and 
-               <a href="https://mathgene.usc.es/snipper3/index.php">SNIPPER</a>.
-            </p>
-            <p><strong>Input file</strong>: CSV/Excel file containing genotype and population information</p>
-            <p><strong>Expected output</strong>: Tabled results in an excel (.xlsx) file</p>
-            <div class="page-navigation">
-               <a href="#" onclick="showPage('forensicparams'); return false;">← Previous</a>
-               <a href="#" onclick="showPage('dnabarcoding'); return false;">Next →</a>
-            </div>
+            
+               <section id="looclassification" class="section">
+                  <h4 class="section-title">8.1 Leave-one-out</h4>
+                     <p>
+                        This submodule performs classification using leave-one-out cross-validation using the NaÏve Bayes method of individuals
+                        with SNP data (ancestry or phenotype-informative) using the 
+                        <a href="https://CRAN.R-project.org/package=e1071">e1071</a> and 
+                        <a href="https://CRAN.R-project.org/package=caret">caret</a> R packages. 
+                        Leave-one-out trains a model using all data points except for one repeatedly across
+                        all observations in the dataset. The data is split such that 1 observation is used for testing and n - 1
+                        is used for training.
+                      </p>
+                      <p>
+                        It can be used for rapid
+                        assessment of marker sets and training datasets. However, for a more comprehensive forensic DNA 
+                        inference of an individual, it is recommended to use this submodule in conjunction with 
+                        <a href="#exploratory">PCA</a>, <a href="#runstructure">STRUCTURE</a>, and 
+                        <a href="https://mathgene.usc.es/snipper3/index.php">SNIPPER</a>.
+                     </p>
+                     <p><strong>Input file</strong>: CSV/Excel file containing genotype and population information</p>
+                     <p><strong>Expected output</strong>: Tabled results in an excel (.xlsx) file</p>
+                  <br>
+                  <p><b>Notes:</b> Types of representations recognized as 'missing data' are 'N/A', 'NA', 'N/N', 'NN', './.', '.', and empty cells. 
+                  Missing data are standardized to 'NA' and excluded from probability calculations as based on the naiveBayes() from the e1071 package.</p>
+               </section>
+               
+               <section id="cvclassification" class="section">
+                  <h4 class="section-title">8.2 Standard K-fold</h4>
+                  <p>This submodule performs classification using the standard k-fold cross validation using the NaÏve Bayes method of individuals
+                   with SNP data (ancestry or phenotype-informative) using the 
+                        <a href="https://CRAN.R-project.org/package=e1071">e1071</a> and 
+                        <a href="https://CRAN.R-project.org/package=caret">caret</a> R packages.
+                        This method splits the data into k groups and trains k models, averaging the k evaluation
+                scores to generate an estimate of the model's performance.
+                  </p>
+                  <p><strong>Input file</strong>: CSV/Excel file containing training data or merged training and test data.</p>
+               <p><strong>Parameters</strong>:
+               <ul>
+                  <li><p>Set 'optimize' to TRUE to perform grid search. Laplace values are automatically set to range (0, 0.5, 1, 2) and adjust to (0.5, 1.0, 1.5).</p></li>
+                  <li><p>K (integer) to indicate the samples per subset. Each population should have at least k number of samples.</p></li>
+                  <li><p>Repeats (integer) specifies how many complete sets of folds will be ran.</p></li>
+               </ul>
+               </p>
+                  <p><strong>Expected output</strong>: Excel (.xlsx) file</p>
+                  <br>
+                  <p><b>Notes:</b> Types of representations recognized as 'missing data' are 'N/A', 'NA', 'N/N', 'NN', './.', '.', and empty cells. 
+                  Missing data are standardized to 'NA' and excluded from probability calculations as based on the naiveBayes() from the e1071 package.</p>
+               </section>
+               
+                     <div class="page-navigation">
+                        <a href="#" onclick="showPage('forensicparams'); return false;">← Previous</a>
+                        <a href="#" onclick="showPage('dnabarcoding'); return false;">Next →</a>
+                     </div>
          </section>
          
          <!-- DNA Barcoding module -->
@@ -1038,25 +1214,41 @@
             
             <section id="msa" class="section">
                <h3 class="section-title">9.1 Multiple Sequence Alignment</h3>
-               <p>This submodule performs global multiple sequence alignment on DNA sequences using the 
-               <a href="https://www.bioconductor.org/packages/release/bioc/html/msa.html">msa</a> R package.
+               
+               <section id="performAlignment" class="section">
+                  <h4 class="section-title">9.1.1 Multiple Sequence Alignment</h4>
+                     <p>This submodule performs global multiple sequence alignment on DNA sequences using the 
+                     <a href="https://www.bioconductor.org/packages/release/bioc/html/msa.html">msa</a> R package.
+                     </p>
+                     <p><strong>Input file</strong>: Zipped FASTA files</p>
+                     <p><strong>Parameters</strong>: Option to use ClustalW, ClustalOmega, or MUSCLE</p>
+                     <p><strong>Expected output</strong>:
+                     <ul>
+                        <li><p>PDF of alignment</p></li>
+                        <li><p>FASTA file of the alignment</p></li>
+                        The alignment is adjusted using the
+                        <a href="https://bioconductor.org/packages/release/bioc/html/DECIPHER.html">DECIPHER</a> R package 
+                        and are provided as an additional option for download. The output can also be used directly as input 
+                        for the <a href="#phylogenetictree">Phylogenetic Tree Analysis</a> tab.
+                     </ul>
+               </section>
+               
+               <section id="performTrimming" class="section">
+                  <h4 class="section-title">9.1.2 Trim Sequences</h4>
+                  <p>This submodule trims aligned sequences using the <a href="https://bioconductor.org/packages/Biostrings">Biostrings</a> R package.
+                  </p>
+                  <p><strong>Input file</strong>: Alignment file or the resulting alignment from the MSA tab.</p>
+               <p><strong>Parameters</strong>: The starting and end position of the sequence to subset.
                </p>
-               <p><strong>Input file</strong>: Zipped FASTA files</p>
-               <p><strong>Parameters</strong>: Option to use ClustalW, ClustalOmega, or MUSCLE</p>
-               <p><strong>Expected output</strong>:
-               <ul>
-                  <li><p>PDF of alignment</p></li>
-                  <li><p>FASTA file of the alignment</p></li>
-                  The alignment is adjusted using the
-                  <a href="https://bioconductor.org/packages/release/bioc/html/DECIPHER.html">DECIPHER</a> R package 
-                  and are provided as an additional option for download. The output can also be used directly as input 
-                  for the <a href="#phylogenetictree">Phylogenetic Tree Analysis</a> tab.
-               </ul>
+                  <p><strong>Expected output</strong>: Fasta file of trimmed sequence</p>
+               </section>
             </section>
             
             <section id="phylogenetictree" class="section">
                <h3 class="section-title">9.2 Phylogenetic Tree Analysis</h3>
                <p>This submodule constructs a phylogenetic tree based on a multiple sequence alignment.
+               Alignments are first validated by pre-computing a matrix of pairwise genetic distances.
+               The presence of missing values will limit the methods for construction to NJ only.
                </p>
                <p><strong>Input file</strong>: MSA file or MSA result from the 
                <a href="#msa">MSA tab</a>.</p>
@@ -1147,7 +1339,7 @@
                restful forensics have been tested using data from the 1000 Genomes Project and Human Genome Diversity Project. 
                Quality control was performed on the per chromosome VCF files using the 
                <a href="#" onclick="showPage('filtering'); return false;">Filtering</a>
-               module before extracting markers using the 
+               module before extracting ancestry-informative markers from the ForenSeq panel using the 
                <a href="#" onclick="showPage('extractiontab'); return false;">SNP Data Extraction</a>
                submodule.
                This process is represented in Fig. 3 with the dotted arrows indicating a two-way interaction. 
@@ -1180,7 +1372,8 @@
             <br>
             <p>
                The same genotype and population file is used as input to run population structure analysis and directly
-               visualized using CLUMPP (Fig. 7).
+               visualized using CLUMPP (Fig. 7). It should be noted that the rendered visualization is for evaluation purposes only and
+               is not publication-ready.
             </p>
             <img src="structure_plot.jpg" alt="Figure 7. Sample results using the Plot STRUCTURE results submodule from restful forensics" class="responsive-img">
             
@@ -1243,9 +1436,15 @@
                   </tr>
                   
                   <tr>
-                     <td>Forensic Paramaters</td>
-                     <td>Forensic Paramaters</td>
-                     <td>Calculation of Random Match Probability given a profile is untested</td>
+                     <td>Population Structure Analysis</td>
+                     <td>Plot Structure results: Run CLUMPP</td>
+                     <td>Visualization of CLUMPP results are different from the standard with the populations separated. Plots are not publication-ready.</td>
+                  </tr>
+                  
+                  <tr>
+                     <td>Forensic DNA Inference</td>
+                     <td>Standard K-fold</td>
+                     <td>Fixed range of values for tuning</td>
                   </tr>
                   
                   <tr>
@@ -1262,8 +1461,12 @@
                <ol>
                   <li><strong>File Conversion: To Structure File</strong> - Additional options to set in the main and extra parameter file</li>
                   <li><strong>Population Summary Statistics: Arlecore</strong> - Plot adjustments to accommodate >10 populations</li>
+                  <li><strong>Population Structure Analysis: Run and Plot Results</strong> - Additional options to set main and extra parameters and standardize visualizations.</li>
                   <li><strong>DNA Barcoding</strong> - Add option to perform pairwise alignments and export alignment as BAM/SAM.</li>
                   <li><strong>Additional Feature</strong> - Incorporation of ADMIXTURE software</li>
+                  <li><strong>Additional Feature</strong> - Validation checks for total samples and populations before analysis.</li>
+                  <li><strong>Dockerization</strong> - The containerization of restful forensics is currently ongoing. 
+                  To release the Docker image of the shiny application.e</li>
                </ol>
             </section>
             
@@ -1277,7 +1480,7 @@
          
          <section id="citation" class="page">
             <h1 class="section-title">VI Citation</h1>
-            <p>To cite the application: Samin LC [aut], Soliven NFJ [aut], Matias MA [ctb], & Salvador J [ctb]. (2025). restfulForensics (Version 1.0) [Computer software]. GitHub. https://github.com/upd-dal/restfulForensics</p>
+            <p>To cite the application: Samin LC, Soliven NFJ, Salvador J,  & Matias AM. (2025). restfulForensics (Version 1.1.0) [Computer software]. GitHub. https://github.com/upd-dal/restfulForensics</p>
             <p>Manuscript in preparation.</p>
             
             <div class="page-navigation">
